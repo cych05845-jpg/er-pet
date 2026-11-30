@@ -17,7 +17,7 @@ a{color:var(--brand)}
 .xpm{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}.xpm .bar{width:90px;height:7px;margin:0;background:rgba(255,255,255,.3)}.xpm .bar i{background:#FFD45C}
 .tteam{font-size:13px;font-weight:800;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;white-space:nowrap}
 @media (max-width:520px){.brand small,.tteam{display:none}}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 .tabs a{display:grid;justify-items:center;gap:0;text-decoration:none;color:var(--ink-2);font-size:12px;font-weight:700;padding:6px 2px;border-radius:12px}.tabs a i{font-style:normal;font-size:22px}.tabs a.on{color:var(--brand);background:var(--surface-2)}
 .tabs[hidden]{display:none}
 main{max-width:1180px;margin:0 auto;padding:16px 16px 96px}
@@ -182,6 +182,25 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 96px}
 @media (prefers-reduced-motion:reduce){.fxo,.fxo *{animation-duration:.01s!important}}
 @media (max-width:520px){.acts{gap:6px;flex-wrap:nowrap}.acts button{min-width:0;flex:1 1 0;padding:6px 2px 5px;border-radius:14px}.acts button i{width:34px;height:34px;font-size:18px}.acts button span{font-size:11.5px}.room{min-height:360px;padding:12px 10px}}
 
+
+.mx-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+.mx-dice b{font-size:22px;display:block}.mx-dice small{color:#7a6a5a}
+.mx-stage{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(#BFE6F7,#9ED3EE);min-height:300px;touch-action:none;box-shadow:0 6px 18px rgba(60,40,20,.12)}
+.mx-stage canvas{display:block;width:100%}.mx-load{padding:60px 20px;text-align:center;color:#466}
+.mx-die{position:absolute;left:50%;top:40%;transform-origin:center;margin:-60px 0 0 -50px;width:100px;text-align:center;font-size:96px;line-height:1;color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .06s;pointer-events:none}
+.mx-pop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,30,40,.28);padding:14px}
+.mx-card{background:#fff;border-radius:18px;padding:18px 18px 14px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:mxin .25s ease-out}
+.mx-card b{font-size:18px;display:block;margin:4px 0}.mx-card p{margin:6px 0;color:#5a4a3a}
+.mx-big{font-size:46px}.mx-btns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+@keyframes mxin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.mx-row{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-top:12px}@media(max-width:720px){.mx-row{grid-template-columns:1fr}}
+.mx-where{display:flex;flex-direction:column;gap:6px}.mx-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:#6a5a4a}
+.mx-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+.mx-cg>div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 4px;border-radius:12px;background:#FFF8EE}
+.mx-cg>div.no{opacity:.5;filter:grayscale(1)}.mx-cg i{width:26px;height:32px;border-radius:50% 50% 45% 45%;background:var(--cb);box-shadow:inset -3px -4px 0 rgba(0,0,0,.08);position:relative;margin-top:12px}
+.mx-cg i:before{content:"";position:absolute;left:50%;top:-12px;width:2px;height:10px;background:#3E8F4A}.mx-cg i:after{content:"";position:absolute;left:calc(50% - 7px);top:-17px;width:14px;height:8px;border-radius:50%;background:var(--ct)}
+.mx-cg span{font-weight:700;font-size:14px;margin-top:4px}.mx-cg small{font-size:12px;color:#7a6a5a}
+.mx-log{margin-top:12px}.mx-log div{font-size:14px;padding:3px 0;border-bottom:1px dashed #eee}
 </style></head><body><div id="app"></div>
 <script src="https://cych05845-jpg.github.io/ed-account/account-sdk.js"></script>
 <script src="config.js"></script>
@@ -290,7 +309,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][stage] ? `<img class="petimg" src="${PET_IMG[sp][stage]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.10.29-a";
+const PET_VER = "2026.11.30-a";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -403,7 +422,7 @@ const ROOMS = [
 const roomOf = S => ROOMS.find(r => r.id === (S.P.room || "home") && r.need(S)) || ROOMS[0];
 
 /* ---------- 頁首與分頁 ---------- */
-const TABS = [["home", "🏠", "小屋"], ["task", "📋", "任務"], ["dress", "👕", "換裝"], ["dex", "📖", "圖鑑"], ["rec", "📊", "紀錄"]];
+const TABS = [["home", "🏠", "小屋"], ["map", "🗺", "地圖"], ["task", "📋", "任務"], ["dress", "👕", "換裝"], ["dex", "📖", "圖鑑"], ["rec", "📊", "紀錄"]];
 function shell(){
   const u = ME();
   $("app").innerHTML = `<header class="top"><a class="hubback" href="${HUB}" aria-label="回學習站">‹ 學習站</a><a class="brand" href="#home"><span class="logo">🐾</span><span><b>急診學習站寵物</b><small>陪你一起成長的急診夥伴</small></span></a><div class="topr" id="topr"></div></header>
@@ -421,7 +440,7 @@ function paint(){
   $("tabs").hidden = !S;
   if (!S) return adopt();
   document.documentElement.style.setProperty("--pc", PET_SP[S.P.sp].c);
-  ({ home, task, dress, dex, rec }[G.tab] || home)(S);
+  ({ home, map, task, dress, dex, rec }[G.tab] || home)(S);
 }
 
 /* ---------- 領養 ---------- */
@@ -542,6 +561,249 @@ function rec(S){
 
 /* ---------- 撒花 ---------- */
 function confetti(){ const c = document.createElement("div"); c.className = "conf"; for (let i = 0; i < 60; i++) { const s = document.createElement("i"); s.style.left = Math.random() * 100 + "%"; s.style.background = ["#E5484D", "#F5C518", "#30A46C", "#3B7FE6", "#9C5BC9"][i % 5]; s.style.animationDelay = Math.random() * .5 + "s"; s.style.transform = `rotate(${Math.random() * 360}deg)`; c.appendChild(s); } document.body.appendChild(c); setTimeout(() => c.remove(), 2600); }
+
+/* ================= 寵物地圖「急診島」：3D 大富翁路徑＋皮克敏小夥伴 =================
+   骰子從學習來：學習站過一關 1 顆、達成每日目標 1 顆、團隊擬真 1 場 2 顆，每天來報到再送 1 顆。
+   路徑 7 段：前兩段一開始就能走；後面每段要闖完對應的學習站區域才開門，沒開門就走捷徑橋回起點（小圈）。 */
+const MAPX = (() => {
+  const SEC = [
+    { n: "急診大門廣場", c: 0xF2C14E, need: null, deco: "plaza" },
+    { n: "治療區花園", c: 0x7CC77A, need: null, deco: "garden" },
+    { n: "留觀區湖畔", c: 0x6FB7E6, need: { any: ["c", "o"] }, deco: "lake" },
+    { n: "兒科糖果林", c: 0xF49AC1, need: { all: ["p"] }, deco: "candy" },
+    { n: "急救火山", c: 0xE5604D, need: { all: ["r"] }, deco: "volcano" },
+    { n: "檢傷燈塔", c: 0x5DA7A0, need: { all: ["t"] }, deco: "light" },
+    { n: "Leader 山頂", c: 0x8E7CC3, need: { all: ["l"] }, deco: "peak" }
+  ];
+  const PER = 6, N = SEC.length * PER;
+  /* 小夥伴：每段一隻，走到那段的 🌱 格就會跟上來 */
+  const COMP = [
+    { id: "ivy", n: "小點滴", d: "最愛排排站，跟著你到處跑", body: 0xE9F4FF, top: 0x5DB2EE },
+    { id: "steth", n: "聽診小芽", d: "頭上長出聽診器的嫩芽", body: 0xD9F2D0, top: 0x3FA34D },
+    { id: "o2", n: "氧氣泡泡", d: "走路會冒小泡泡", body: 0xD6F0FF, top: 0x2E9E6A },
+    { id: "band", n: "OK 繃君", d: "跌倒了會自己貼起來", body: 0xF6DDBF, top: 0xF49AC1 },
+    { id: "mon", n: "小監視器", d: "心跳跟你同步", body: 0x2B3640, top: 0x4BE08A },
+    { id: "lamp", n: "燈號三兄弟", d: "紅黃綠輪流亮", body: 0xFFF3C4, top: 0xF5C518 },
+    { id: "horn", n: "小大聲公", d: "幫你喊「離床！」", body: 0xFFE0C2, top: 0xF08A24 }
+  ];
+  /* 題目格（一般急診護理常識；正式上線前請臨床教師審閱） */
+  const QUIZ = [
+    ["成人 CPR 的按壓深度？", ["至少 5 公分、不超過 6 公分", "約 3 公分", "越深越好"], 0, "成人按壓 5–6 公分，每下都要完全回彈。"],
+    ["成人 CPR 的按壓速率？", ["每分鐘 60–80 下", "每分鐘 100–120 下", "每分鐘 140 下以上"], 1, "100–120 下／分，太快反而回彈不足。"],
+    ["壓胸中斷（例如檢查心律）最好控制在？", ["10 秒以內", "30 秒以內", "1 分鐘以內"], 0, "盡量 10 秒內恢復壓胸。"],
+    ["壓胸的人多久換手一次比較好？", ["約每 2 分鐘", "累了再換", "每 10 分鐘"], 0, "每 2 分鐘換手，配合檢查心律。"],
+    ["台灣急診五級檢傷（TTAS）共有幾級？", ["3 級", "4 級", "5 級"], 2, "第 1 級最緊急，第 5 級最不緊急。"],
+    ["病人辨識至少要用幾種方式？", ["1 種", "2 種", "看狀況"], 1, "至少兩種（例如姓名＋出生年月日），不能只看床號。"],
+    ["電擊前一定要先做什麼？", ["確認所有人離床", "先給藥", "把監視器關掉"], 0, "喊「離床」並看一圈，確認沒有人碰到病人或床。"],
+    ["收到檢驗危險值，第一步該做什麼？", ["等醫師查房再說", "立即通知醫師並記錄", "先重抽一次"], 1, "依危險值通報流程，立即通報並留下紀錄。"],
+    ["跌倒高危險病人，床旁該怎麼做？", ["床降到最低、床欄拉起", "床升高方便照護", "不用特別處理"], 0, "床降低、床欄拉起、呼叫鈴放手邊。"],
+    ["手部衛生五時機，不包括哪一個？", ["接觸病人前", "執行無菌技術前", "下班打卡前"], 2, "五時機：接觸病人前後、無菌技術前、暴露體液風險後、接觸病人環境後。"],
+    ["交班時用 ISBAR，其中 S 代表？", ["Situation 現況", "Safety 安全", "Signature 簽名"], 0, "I 介紹、S 現況、B 背景、A 評估、R 建議。"],
+    ["閉環溝通（closed-loop）指的是？", ["接收者複誦並回報完成", "大聲下指令就好", "寫在白板上"], 0, "下指令→複誦→執行→回報完成。"]
+  ];
+  const kind = i => { if (i === 0) return "start"; const k = i % PER; return k === 0 ? "gate" : ["", "chest", "quiz", "surprise", "comp", "rest"][k]; };
+  const KIND = { start: ["🏁", "起點", 0xFFFFFF], gate: ["🚪", "區域入口", 0xFFFFFF], chest: ["🎁", "寶箱", 0xFFD66B], quiz: ["❓", "題目", 0x8CC8FF], surprise: ["✨", "驚喜", 0xF7A8D8], comp: ["🌱", "小夥伴", 0xA6E3A1], rest: ["☕", "休息", 0xFFE3C2] };
+  const secOpen = s => { const q = SEC[s].need; if (!q) return true; return q.any ? q.any.some(zoneDone) : q.all.every(zoneDone); };
+  const lastOpen = () => { let s = 0; while (s + 1 < SEC.length && secOpen(s + 1)) s++; return s; };
+  const nextOf = i => { const j = (i + 1) % N; if (j !== 0 && j % PER === 0 && !secOpen(j / PER)) return 0; return j; };
+  /* 路徑座標：繞島一圈的彎曲迴圈 */
+  const P3 = i => { const a = i / N * Math.PI * 2 - Math.PI / 2, r = 9.2 + 1.3 * Math.sin(3 * a + .6) + .6 * Math.sin(7 * a); return [r * Math.cos(a), r * Math.sin(a)]; };
+
+  let T, R, scene, cam, raf = 0, host, pet, comps = [], tiles = [], gates = [], bridge, water, mv = null, view = { th: .5, ph: .82, r: 9.5 }, look = null, petKey = "", t0 = 0, busy = false;
+  const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .8, metalness: 0 }, o || {}));
+  const mk = (g, m, x, y, z) => { const k = new T.Mesh(g, m); k.position.set(x || 0, y || 0, z || 0); k.castShadow = true; k.receiveShadow = true; return k; };
+  const emo = (e, s = 1, bg) => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const g = cv.getContext("2d");
+    if (bg) { g.fillStyle = bg; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill(); }
+    g.font = "84px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(e, 64, 70);
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), transparent: true })); sp.scale.set(s, s, 1); return sp; };
+  const txt = (t, col, s = 1) => { const cv = document.createElement("canvas"); cv.width = 320; cv.height = 80; const g = cv.getContext("2d");
+    g.font = "bold 36px system-ui,'Noto Sans TC',sans-serif"; const w = Math.min(310, g.measureText(t).width + 40), x = (320 - w) / 2;
+    g.fillStyle = "rgba(255,255,255,.92)"; g.beginPath(); g.moveTo(x + 20, 8); g.arcTo(x + w, 8, x + w, 72, 20); g.arcTo(x + w, 72, x, 72, 20); g.arcTo(x, 72, x, 8, 20); g.arcTo(x, 8, x + w, 8, 20); g.fill();
+    g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, 160, 42);
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthTest: false })); sp.renderOrder = 5; sp.scale.set(2.6 * s, .65 * s, 1); return sp; };
+  const ld = () => window.THREE ? Promise.resolve(window.THREE) : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; s.onload = () => ok(window.THREE); s.onerror = no; document.head.appendChild(s); });
+
+  /* ---------- 島與裝飾 ---------- */
+  function tree(x, z, c = 0x4FA25A, h = 1){ const g = new T.Group(); g.position.set(x, 0, z);
+    g.add(mk(new T.CylinderGeometry(.08 * h, .12 * h, .6 * h, 7), M(0x8A5A35), 0, .3 * h, 0));
+    g.add(mk(new T.ConeGeometry(.5 * h, 1.0 * h, 8), M(c), 0, 1.0 * h, 0)); g.add(mk(new T.ConeGeometry(.38 * h, .8 * h, 8), M(c), 0, 1.45 * h, 0)); return g; }
+  function deco(s, g){
+    const a0 = (s * PER + PER / 2) / N * Math.PI * 2 - Math.PI / 2, at = (r, da = 0) => [r * Math.cos(a0 + da), r * Math.sin(a0 + da)];
+    const add = (o, r, da) => { const [x, z] = at(r, da); o.position.x += x; o.position.z += z; g.add(o); return o; };
+    const d = SEC[s].deco;
+    if (d === "plaza") { add(mk(new T.CylinderGeometry(1.1, 1.2, .25, 20), M(0xE8DCC8)), 5.6, 0); const f = add(mk(new T.CylinderGeometry(.35, .5, .9, 12), M(0xBFD9E8)), 5.6, 0); f.position.y = .5;
+      const h = add(new T.Group(), 12.3, .1); h.add(mk(new T.BoxGeometry(1.6, 1.2, 1.2), M(0xFFFFFF), 0, .6, 0)); h.add(mk(new T.BoxGeometry(.5, .14, .14), M(0xE5484D), 0, 1.0, .62)); h.add(mk(new T.BoxGeometry(.14, .5, .14), M(0xE5484D), 0, 1.0, .62)); h.add(mk(new T.ConeGeometry(1.2, .6, 4), M(0x5B6B7A), 0, 1.5, 0)); h.children[3].rotation.y = Math.PI / 4; }
+    if (d === "garden") { for (let i = 0; i < 7; i++) add(tree(0, 0, 0x4FA25A, .8 + Math.random() * .5), 5 + Math.random() * 1.6, (i - 3) * .12); for (let i = 0; i < 10; i++) { const f = mk(new T.SphereGeometry(.12, 8, 6), M([0xF5C518, 0xF49AC1, 0xFFFFFF][i % 3])); f.position.y = .12; add(f, 12 + Math.random() * .8, (i - 5) * .06); } }
+    if (d === "lake") { const l = add(mk(new T.CylinderGeometry(2.0, 2.0, .06, 28), M(0x5FB4E8, { roughness: .2, metalness: .1 })), 5.4, 0); l.position.y = .04; l.scale.z = .65;
+      const b = add(mk(new T.BoxGeometry(.8, .25, .4), M(0xFFFFFF)), 5.4, .05); b.position.y = .2; for (let i = 0; i < 4; i++) add(tree(0, 0, 0x3E8F6A, .7), 12.4, (i - 1.5) * .1); }
+    if (d === "candy") { for (let i = 0; i < 6; i++) { const L = new T.Group(); L.add(mk(new T.CylinderGeometry(.04, .04, 1.2, 6), M(0xFFFFFF), 0, .6, 0)); const top = mk(new T.SphereGeometry(.35, 16, 12), M([0xF49AC1, 0x8CC8FF, 0xFFD66B][i % 3])); top.position.y = 1.3; top.scale.z = .4; L.add(top); add(L, 5 + (i % 2) * 1.2, (i - 2.5) * .12); }
+      add(mk(new T.TorusGeometry(.5, .16, 10, 20), M(0xF7A8D8)), 12.3, 0).position.y = .5; }
+    if (d === "volcano") { const v = add(mk(new T.ConeGeometry(2.4, 2.8, 20), M(0x8C5A48)), 5.4, 0); v.position.y = 1.4; const lv = add(mk(new T.ConeGeometry(.9, .6, 16), M(0xFF7A3D, { emissive: 0xFF4A1A, emissiveIntensity: .6 })), 5.4, 0); lv.position.y = 2.55;
+      g.userData.smoke = [0, 1, 2].map(i => { const s = add(mk(new T.SphereGeometry(.35, 10, 8), M(0xDDDDDD, { transparent: true, opacity: .6 })), 5.4, 0); s.userData.k = i; return s; }); }
+    if (d === "light") { const L = add(new T.Group(), 12.2, 0); [0, 1, 2, 3].forEach(i => L.add(mk(new T.CylinderGeometry(.42 - i * .05, .47 - i * .05, .7, 14), M(i % 2 ? 0xE5484D : 0xFFFFFF), 0, .35 + i * .7, 0)));
+      const lamp = mk(new T.SphereGeometry(.3, 12, 10), M(0xFFF3B0, { emissive: 0xFFE066, emissiveIntensity: .9 })); lamp.position.y = 3.05; L.add(lamp); g.userData.lamp = lamp;
+      [0xE5484D, 0xF5C518, 0x30A46C].forEach((c, i) => { const k = add(mk(new T.SphereGeometry(.28, 12, 10), M(c, { emissive: c, emissiveIntensity: .4 })), 5.4, (i - 1) * .1); k.position.y = .28; }); }
+    if (d === "peak") { const m = add(mk(new T.ConeGeometry(2.6, 3.6, 7), M(0x7D8A99)), 5.2, 0); m.position.y = 1.8; const sn = add(mk(new T.ConeGeometry(1.0, 1.2, 7), M(0xFFFFFF)), 5.2, 0); sn.position.y = 3.05;
+      const fl = add(new T.Group(), 5.2, 0); fl.position.y = 3.6; fl.add(mk(new T.CylinderGeometry(.03, .03, .9, 6), M(0x555555), 0, .45, 0)); fl.add(mk(new T.BoxGeometry(.5, .3, .02), M(0x8E7CC3), .26, .75, 0)); }
+    const lb = txt(SEC[s].n, "#" + SEC[s].c.toString(16).padStart(6, "0"), .85); const [x, z] = at(7.2); lb.position.set(x, 2.6, z); g.add(lb); SEC[s].lb = lb;
+  }
+  function buildIsland(){
+    const g = new T.Group();
+    water = mk(new T.CircleGeometry(60, 48), M(0x5EC2E8, { roughness: .25, metalness: .1 })); water.rotation.x = -Math.PI / 2; water.position.y = -.35; water.receiveShadow = true; g.add(water);
+    const sand = mk(new T.CylinderGeometry(13.6, 14.4, .6, 64), M(0xF2DDAE)); sand.position.y = -.3; g.add(sand);
+    const grass = mk(new T.CylinderGeometry(12.8, 13.1, .2, 64), M(0x9AD27E)); grass.position.y = -.05; g.add(grass);
+    for (let s = 0; s < SEC.length; s++) { const a0 = s * PER / N * Math.PI * 2 - Math.PI / 2, a1 = (s + 1) * PER / N * Math.PI * 2 - Math.PI / 2;
+      const w = mk(new T.CylinderGeometry(12.6, 12.6, .03, 24, 1, false, Math.PI / 2 - a1, a1 - a0), M(SEC[s].c, { transparent: true, opacity: .22 })); w.position.y = .07; g.add(w); deco(s, g); }
+    for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, r = 2 + Math.random() * 2.5; g.add(tree(r * Math.cos(a), r * Math.sin(a), 0x5BAE61, .6 + Math.random() * .4)); }
+    return g;
+  }
+  function buildTiles(g){
+    tiles = []; gates = [];
+    for (let i = 0; i < N; i++) { const [x, z] = P3(i), k = kind(i), K = KIND[k], s = Math.floor(i / PER), open = secOpen(s);
+      const t = new T.Group(); t.position.set(x, .12, z);
+      const base = mk(new T.CylinderGeometry(.62, .7, .22, 6), M(open ? (k === "gate" || k === "start" ? SEC[s].c : K[2]) : 0xB8BEC4)); t.add(base);
+      const ring = mk(new T.CylinderGeometry(.5, .5, .04, 6), M(0xFFFFFF, { transparent: true, opacity: .55 })); ring.position.y = .12; t.add(ring);
+      if (k !== "gate") { const e = emo(K[0], .6); e.position.y = .55; t.add(e); t.userData.e = e; }
+      t.userData = Object.assign(t.userData, { i, k, base }); g.add(t); tiles.push(t);
+      if (k === "gate" || k === "start") { const gt = new T.Group(); gt.position.copy(t.position); const a = Math.atan2(z, x); gt.rotation.y = -a;
+        const c = open ? SEC[s].c : 0x9AA3AB; [-.7, .7].forEach(o => gt.add(mk(new T.CylinderGeometry(.09, .1, 1.6, 8), M(c), 0, .8, o))); gt.add(mk(new T.BoxGeometry(.2, .2, 1.6), M(c), 0, 1.6, 0));
+        if (!open) { const lk = emo("🔒", .8); lk.position.y = 1.0; gt.add(lk); const bar = mk(new T.BoxGeometry(.08, .9, 1.4), M(0xE5484D, { transparent: true, opacity: .55 })); bar.position.y = .55; gt.add(bar); }
+        g.add(gt); gates.push(gt); } }
+    /* 捷徑橋：最後一個開放區段的終點 → 起點 */
+    const lo = lastOpen(); if (lo < SEC.length - 1) { const a = P3(lo * PER + PER - 1), b = P3(0), n = 14; bridge = new T.Group();
+      for (let k = 1; k < n; k++) { const f = k / n, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f; const st = mk(new T.CylinderGeometry(.22, .25, .1, 8), M(0xC9A66B)); st.position.set(x, .05 + Math.sin(f * Math.PI) * .25, z); bridge.add(st); }
+      const lb = txt("捷徑橋（小圈）", "#8A5A35", .6); lb.position.set((a[0] + b[0]) / 2, 1.3, (a[1] + b[1]) / 2); bridge.add(lb); g.add(bridge); }
+  }
+  /* ---------- 寵物（紙片立牌）＋小夥伴 ---------- */
+  function petTexture(S, sp){
+    const html = (typeof petNow === "function" ? petNow(S) : petSVG(S.P.sp, S.stage)); const im = html.match(/<img[^>]+src="([^"]+)"/), sv = html.match(/<svg[\s\S]*<\/svg>/);
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256; const tex = new T.CanvasTexture(cv); sp.material.map = tex; sp.material.needsUpdate = true;
+    const img = new Image(); img.onload = () => { const g = cv.getContext("2d"); g.clearRect(0, 0, 256, 256); g.drawImage(img, 8, 8, 240, 240); tex.needsUpdate = true; };
+    if (im) img.src = im[1]; else if (sv) { let s = sv[0]; if (!/xmlns=/.test(s)) s = s.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'); s = s.replace(/<svg([^>]*?)class="[^"]*"/, "<svg$1").replace("<svg", '<svg width="256" height="256"'); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s); }
+  }
+  function makePet(S){
+    const g = new T.Group(); const sh = mk(new T.CircleGeometry(.55, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .18 })); sh.rotation.x = -Math.PI / 2; sh.position.y = .26; sh.castShadow = false; g.add(sh);
+    const sp = new T.Sprite(new T.SpriteMaterial({ transparent: true })); sp.scale.set(1.9, 1.9, 1); sp.position.y = 1.2; sp.center.set(.5, .5); g.add(sp); g.userData.sp = sp; petTexture(S, sp);
+    const nm = txt(S.P.name || PET_SP[S.P.sp].n, PET_SP[S.P.sp].c, .55); nm.position.y = 2.35; g.add(nm); return g;
+  }
+  function makeComp(c){
+    const g = new T.Group(); g.userData.c = c;
+    const b = mk(new T.SphereGeometry(.2, 16, 12), M(c.body)); b.scale.set(1, 1.15, .95); b.position.y = .48; g.add(b);
+    const h = mk(new T.SphereGeometry(.17, 16, 12), M(c.body)); h.position.y = .78; g.add(h);
+    [-.06, .06].forEach(x => { const e = mk(new T.SphereGeometry(.028, 8, 6), M(0x111111)); e.position.set(x, .8, .15); g.add(e); });
+    const stem = mk(new T.CylinderGeometry(.015, .015, .28, 5), M(0x3E8F4A)); stem.position.y = 1.03; g.add(stem);
+    const top = c.id === "lamp" ? new T.Group() : mk(new T.SphereGeometry(.09, 10, 8), M(c.top, { emissive: c.top, emissiveIntensity: .25 }));
+    if (c.id === "lamp") [0xE5484D, 0xF5C518, 0x30A46C].forEach((k, i) => { const l = mk(new T.SphereGeometry(.06, 8, 6), M(k, { emissive: k, emissiveIntensity: .5 })); l.position.x = (i - 1) * .12; top.add(l); });
+    else top.scale.set(1.4, .7, 1);
+    top.position.y = 1.18; g.add(top); g.userData.top = top;
+    [-.09, .09].forEach(x => { const f = mk(new T.SphereGeometry(.07, 8, 6), M(c.top)); f.scale.set(1, .5, 1.3); f.position.set(x, .3, .03); g.add(f); g.userData["f" + x] = f; });
+    return g;
+  }
+  /* ---------- 存檔 ---------- */
+  const MP = P => { const d = { pos: 0, used: 0, bonus: 3, lap: 0, comp: [], day: "", log: [], q: 0 }; P.map = P.map || {}; for (const k in d) if (P.map[k] === undefined) P.map[k] = d[k]; return P.map; };
+  const diceHave = S => { const m = MP(S.P); return Math.max(0, S.E.food + S.E.water + G.sims * 2 + m.bonus - m.used); };
+  const gain = (S, xp) => { S.P.xp = (S.P.xp || 0) + xp; };
+  const logx = (m, x) => { m.log.unshift([dayKey(), x]); m.log = m.log.slice(0, 12); };
+
+  /* ---------- 畫面 ---------- */
+  function ui(S){
+    const m = MP(S.P), h = diceHave(S), here = kind(m.pos), sec = SEC[Math.floor(m.pos / PER)], lo = lastOpen();
+    return `<div class="mx-hud"><div class="mx-dice"><b>🎲 × ${h}</b><small>過一關 1、每日目標 1、擬真 1 場 2、每天報到 1</small></div>
+      <button class="btn big mx-roll" id="mxRoll" ${h && !busy ? "" : "disabled"}>${busy ? "移動中…" : h ? "擲骰子" : "沒有骰子了，去學習站闖關吧"}</button></div>
+      <div class="mx-stage" id="mxStage"><div class="mx-load">載入急診島…</div><div class="mx-die" id="mxDie" hidden></div><div class="mx-pop" id="mxPop" hidden></div></div>
+      <div class="mx-row"><div class="card mx-where"><b>📍 ${esc(sec.n)}・第 ${m.pos + 1} 格（${KIND[here][1]}）</b><span>已繞島 ${m.lap} 圈・已開放 ${lo + 1}／${SEC.length} 區</span>
+        ${lo < SEC.length - 1 ? `<span class="hint">下一區「${esc(SEC[lo + 1].n)}」：闖完學習站${(SEC[lo + 1].need.any || SEC[lo + 1].need.all).map(z => ZONE_NAME[z]).join(SEC[lo + 1].need.any ? "或" : "與")}就開門；沒開門會走捷徑橋回起點。</span>` : `<span class="hint">全島都開放了！</span>`}
+        <div class="mx-leg">${["chest", "quiz", "surprise", "comp", "rest"].map(k => `<span>${KIND[k][0]} ${KIND[k][1]}</span>`).join("")}</div></div>
+      <div class="card mx-comp"><b>🌱 小夥伴 ${m.comp.length}／${COMP.length}</b><div class="mx-cg">${COMP.map((c, i) => { const got = m.comp.includes(c.id); return `<div class="${got ? "" : "no"}" title="${esc(c.d)}"><i style="--cb:#${c.body.toString(16).padStart(6, "0")};--ct:#${c.top.toString(16).padStart(6, "0")}"></i><span>${got ? esc(c.n) : "？？？"}</span><small>${got ? esc(c.d) : esc(SEC[i].n)}</small></div>`; }).join("")}</div></div></div>
+      ${m.log.length ? `<div class="card mx-log"><b>最近</b>${m.log.slice(0, 5).map(l => `<div><small>${esc(l[0].slice(5))}</small> ${esc(l[1])}</div>`).join("")}</div>` : ""}`;
+  }
+  function pop(html, btns){ const p = $("mxPop"); if (!p) return Promise.resolve(); p.hidden = false; p.innerHTML = `<div class="mx-card">${html}<div class="mx-btns">${(btns || [["好", 0]]).map(b => `<button class="btn ${b[2] || ""}" data-pb="${b[1]}">${esc(b[0])}</button>`).join("")}</div></div>`;
+    return new Promise(ok => { p.onclick = e => { const b = e.target.closest("[data-pb]"); if (!b) return; p.hidden = true; p.onclick = null; ok(+b.dataset.pb); }; }); }
+  async function resolve(S){
+    const m = MP(S.P), k = kind(m.pos), s = Math.floor(m.pos / PER), R2 = Math.random();
+    if (k === "chest") { const x = R2 < .1 ? 60 : R2 < .4 ? 30 : 15; gain(S, x); logx(m, `🎁 寶箱：經驗 +${x}`); await pop(`<div class="mx-big">🎁</div><b>打開寶箱！</b><p>${x >= 60 ? "大獎！" : ""}經驗 +${x}</p>`); }
+    else if (k === "quiz") { const q = QUIZ[m.q % QUIZ.length]; m.q++; const order = q[1].map((_, i) => i).sort(() => Math.random() - .5);
+      const pick = await pop(`<div class="mx-big">❓</div><b>${esc(q[0])}</b>`, order.map(i => [q[1][i], i, "ghost"]));
+      const ok = pick === q[2]; gain(S, ok ? 40 : 10); logx(m, `❓ 題目：${ok ? "答對 +40" : "答錯 +10"}`);
+      await pop(`<div class="mx-big">${ok ? "⭕" : "💡"}</div><b>${ok ? "答對了！經驗 +40" : "差一點！經驗 +10"}</b><p>${esc(q[3])}</p>`); }
+    else if (k === "surprise") { if (R2 < .35) { m.bonus++; logx(m, "✨ 驚喜：多一顆骰子"); await pop(`<div class="mx-big">🎲</div><b>撿到一顆骰子！</b>`); }
+      else if (R2 < .7) { gain(S, 25); S.P.aff = Math.min(5, (S.P.aff || 0) + 1); logx(m, "✨ 驚喜：同事請喝飲料，經驗 +25"); await pop(`<div class="mx-big">🧋</div><b>學姊請喝飲料！</b><p>經驗 +25，親密度 +1</p>`); }
+      else { const miss = COMP.find(c => !m.comp.includes(c.id) && COMP.indexOf(c) <= lastOpen()); if (miss) { m.comp.push(miss.id); addComp(miss); logx(m, `✨ 驚喜：${miss.n} 跑來跟著你`); await pop(`<div class="mx-big">🌱</div><b>${esc(miss.n)} 從草叢跑出來了！</b><p>${esc(miss.d)}</p>`); }
+        else { gain(S, 25); logx(m, "✨ 驚喜：經驗 +25"); await pop(`<div class="mx-big">🌈</div><b>看到彩虹！經驗 +25</b>`); } } }
+    else if (k === "comp") { const c = COMP[s]; if (!m.comp.includes(c.id)) { m.comp.push(c.id); addComp(c); logx(m, `🌱 ${c.n} 加入隊伍`); await pop(`<div class="mx-big">🌱</div><b>${esc(c.n)} 加入隊伍！</b><p>${esc(c.d)}</p>`); }
+      else { gain(S, 15); logx(m, `🌱 ${c.n} 帶你找到點心，經驗 +15`); await pop(`<div class="mx-big">🍪</div><b>${esc(c.n)} 帶你找到小點心</b><p>經驗 +15</p>`); } }
+    else if (k === "gate") { gain(S, 10); logx(m, `🚪 來到${SEC[s].n}：經驗 +10`); await pop(`<div class="mx-big">🚪</div><b>歡迎來到「${esc(SEC[s].n)}」</b><p>經驗 +10</p>`); }
+    else if (k === "rest") { S.P.aff = Math.min(5, (S.P.aff || 0) + 1); gain(S, 10); logx(m, "☕ 休息：親密度 +1、經驗 +10"); await pop(`<div class="mx-big">☕</div><b>休息一下</b><p>親密度 +1、經驗 +10</p>`); }
+  }
+  async function roll(S){
+    if (busy || !diceHave(S)) return; busy = true; const m = MP(S.P); m.used++; save(true); paintHud(S);
+    const n = 1 + Math.floor(Math.random() * 6), die = $("mxDie"), F = "⚀⚁⚂⚃⚄⚅"; die.hidden = false;
+    for (let i = 0; i < 12; i++) { die.textContent = F[Math.floor(Math.random() * 6)]; die.style.transform = `rotate(${i * 30}deg) scale(${1 + Math.sin(i) * .1})`; await new Promise(r => setTimeout(r, 60)); }
+    die.textContent = F[n - 1]; die.style.transform = ""; await new Promise(r => setTimeout(r, 500)); die.hidden = true;
+    for (let k = 0; k < n; k++) { const a = m.pos, b = nextOf(a); const short = b === 0 && a !== N - 1;
+      await hop(a, b, short); m.pos = b;
+      if (b === 0) { m.lap++; m.bonus++; gain(S, 50); logx(m, `🏁 ${short ? "走捷徑橋" : "繞島"}回到起點：經驗 +50、骰子 +1`); toast(`🏁 回到起點！經驗 +50、骰子 +1`); } }
+    await resolve(S); save(true); busy = false; paintHud(S);
+  }
+  function hop(a, b, long){ return new Promise(ok => { const A = P3(a), B = P3(b); mv = { A, B, t: performance.now(), d: long ? 900 : 380, h: long ? 1.6 : .7, ok }; }); }
+  function addComp(c){ const o = makeComp(c), j = comps.length, b = P3((MP(st().P).pos - 1 - Math.floor(j / 2) + N) % N); o.position.set(b[0] + (j % 2 ? .35 : -.35), 0, b[1] + (Math.random() - .5) * .3); o.userData.v = 0; scene.add(o); comps.push(o); }
+  function paintHud(S){ const h = diceHave(S), b = $("mxRoll"); if (b) { b.disabled = !h || busy; b.textContent = busy ? "移動中…" : h ? "擲骰子" : "沒有骰子了，去學習站闖關吧"; } const d = document.querySelector(".mx-dice b"); if (d) d.textContent = `🎲 × ${h}`;
+    if (!busy) { const S2 = st(); const keep = $("mxStage"); const tmp = document.createElement("div"); tmp.innerHTML = ui(S2); const nr = tmp.querySelector(".mx-row"), ol = tmp.querySelector(".mx-log");
+      const r0 = document.querySelector(".mx-row"); if (r0 && nr) r0.replaceWith(nr); const l0 = document.querySelector(".mx-log"); if (l0) l0.remove(); if (ol) document.querySelector(".mx-row").after(ol); topr(S2); } }
+
+  /* ---------- 迴圈 ---------- */
+  function frame(now){
+    raf = 0; if (!R || !document.body.contains(R.domElement)) return;
+    const t = now / 1000;
+    if (mv) { const k = Math.min(1, (now - mv.t) / mv.d), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      pet.position.set(mv.A[0] + (mv.B[0] - mv.A[0]) * e, .12 + Math.sin(k * Math.PI) * mv.h, mv.A[1] + (mv.B[1] - mv.A[1]) * e);
+      pet.userData.sp.scale.set(1.9 * (1 + Math.sin(k * Math.PI) * .08), 1.9 * (1 - Math.sin(k * Math.PI) * .06), 1);
+      if (k >= 1) { const f = mv.ok; mv = null; pet.userData.sp.scale.set(1.9, 1.9, 1); f(); } }
+    else pet.userData.sp.position.y = 1.2 + Math.sin(t * 2.4) * .05;
+    /* 小夥伴跟著跑（一隻跟一隻） */
+    let lead = pet.position;
+    comps.forEach((c, i) => { const dx = lead.x - c.position.x, dz = lead.z - c.position.z, d = Math.hypot(dx, dz), want = i ? .62 : 1.15;
+      if (d > want) { const sp = Math.min(d - want, .09 + (d > 2 ? .2 : 0)); c.position.x += dx / d * sp; c.position.z += dz / d * sp; c.rotation.y = Math.atan2(dx, dz); c.userData.v = 1; } else c.userData.v *= .9;
+      const w = c.userData.v; c.position.y = .12 + Math.abs(Math.sin(t * 10 + i)) * .1 * w + Math.sin(t * 2 + i) * .02;
+      c.userData.top.rotation.z = Math.sin(t * 3 + i) * .25; lead = c.position; });
+    water.position.y = -.35 + Math.sin(t) * .03;
+    scene.traverse(o => { if (o.userData.smoke) o.userData.smoke.forEach(s => { const k = (t * .3 + s.userData.k / 3) % 1; s.position.y = 2.8 + k * 2; s.scale.setScalar(.6 + k * 1.2); s.material.opacity = .6 * (1 - k); }); if (o.userData.lamp) o.userData.lamp.material.emissiveIntensity = .6 + Math.sin(t * 3) * .4; });
+    tiles.forEach(tl => { if (tl.userData.e) tl.userData.e.position.y = .55 + Math.sin(t * 2 + tl.userData.i) * .05; });
+    /* 相機跟著寵物 */
+    const p = pet.position; look = look || p.clone(); look.lerp(p, .06);
+    cam.position.set(look.x + view.r * Math.sin(view.ph) * Math.sin(view.th), look.y + view.r * Math.cos(view.ph), look.z + view.r * Math.sin(view.ph) * Math.cos(view.th)); cam.lookAt(look.x, look.y + .6, look.z);
+    R.render(scene, cam); raf = requestAnimationFrame(frame);
+  }
+  function drag(cv){ const pts = new Map(); let pin = 0;
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); });
+    cv.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; const q = pts.get(e.pointerId), dx = e.clientX - q[0], dy = e.clientY - q[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 1) { view.th -= dx * .006; view.ph = Math.min(1.35, Math.max(.25, view.ph - dy * .004)); } else { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pin) view.r = Math.min(34, Math.max(5, view.r * pin / d)); pin = d; } });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pin = 0; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    cv.addEventListener("wheel", e => { e.preventDefault(); view.r = Math.min(34, Math.max(5, view.r * (1 + Math.sign(e.deltaY) * .1))); }, { passive: false }); }
+
+  async function mount(S){
+    const m = MP(S.P), today = dayKey(); if (m.day !== today) { m.day = today; m.bonus++; save(); setTimeout(() => toast("🎲 今日報到：骰子 +1"), 400); }
+    host = $("main"); host.innerHTML = `<section class="mx">${ui(S)}</section>`;
+    host.onclick = e => { if (e.target.closest("#mxRoll")) roll(st()); };
+    try { T = await ld(); } catch (e) { const l = document.querySelector(".mx-load"); if (l) l.textContent = "3D 元件載入失敗（需要網路）"; return; }
+    const stage = $("mxStage"); if (!stage) return;
+    if (raf) cancelAnimationFrame(raf), raf = 0;
+    R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+    scene = new T.Scene(); scene.background = new T.Color(0xBFE6F7); scene.fog = new T.Fog(0xBFE6F7, 30, 70);
+    cam = new T.PerspectiveCamera(45, 1, .1, 200);
+    scene.add(new T.HemisphereLight(0xFFFFFF, 0x7FB07A, .7)); const sun = new T.DirectionalLight(0xFFF4E0, .8); sun.position.set(8, 16, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 }); scene.add(sun);
+    const isl = buildIsland(); scene.add(isl); buildTiles(isl);
+    pet = makePet(S); const p0 = P3(m.pos); pet.position.set(p0[0], .12, p0[1]); scene.add(pet); look = null;
+    comps = []; m.comp.forEach(id => { const c = COMP.find(x => x.id === id); if (c) addComp(c); });
+    view.th = Math.atan2(p0[0], p0[1]);
+    stage.querySelector(".mx-load").remove(); stage.prepend(R.domElement); drag(R.domElement);
+    const fit = () => { const w = stage.clientWidth || 360, h = Math.round(Math.min(innerHeight * .62, Math.max(300, w * .7))); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+    new ResizeObserver(fit).observe(stage); fit(); raf = requestAnimationFrame(frame);
+  }
+  return { mount, SEC, COMP, N };
+})();
+function map(S){ MAPX.mount(S); }
 
 /* ---------- 啟動 ---------- */
 let LOADED_AT = 0;
