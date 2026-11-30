@@ -202,6 +202,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 96px}
 .mx-cg i:before{content:"";position:absolute;left:50%;top:-12px;width:2px;height:10px;background:#3E8F4A}.mx-cg i:after{content:"";position:absolute;left:calc(50% - 7px);top:-17px;width:14px;height:8px;border-radius:50%;background:var(--ct)}
 .mx-cg span{font-weight:700;font-size:14px;margin-top:4px}.mx-cg small{font-size:12px;color:#7a6a5a}
 .mx-log{margin-top:12px}.mx-log div{font-size:14px;padding:3px 0;border-bottom:1px dashed #eee}
+.aura1 .petimg,.petimg.aura1{filter:drop-shadow(0 0 10px #9FD8FF)}.aura2 .petimg,.petimg.aura2{filter:drop-shadow(0 0 16px #F5C518)}
 </style></head><body><div id="app"></div>
 <script src="https://cych05845-jpg.github.io/ed-account/account-sdk.js"></script>
 <script src="config.js"></script>
@@ -237,9 +238,26 @@ const PET_SP = {
   calico: { n: "貓咪", tag: "溫柔陪伴、療癒能量", trait: "貼心、親切、善於連結", c: "#9C5BC9", st: ["愛撒嬌的小貓咪", "開始學習，樂於互動", "技能進階，關懷夥伴", "療癒支援者・連結彼此"], lore: "三花貓幾乎都是母貓，因為決定橘色與黑色毛的基因在 X 染色體上。" }
 };
 const PET_ORDER = ["bear", "cat", "fox", "dragon", "pangolin", "calico"];
-const PET_STAGE = ["幼年期", "成長期", "進階期", "Leader 期"];
+const PET_STAGE = ["幼年期", "成長期", "探索期", "進階期", "救援期", "Leader 期", "指揮官", "覺醒"];
+const PET_FORM_N = ["幼年期", "成長期", "進階期", "Leader 期"];
+/* 8 階共用 4 張造型：同一張圖的後一階多光環與星章 */
+const FORM = s => [0, 1, 1, 2, 2, 3, 3, 3][Math.max(0, Math.min(7, s || 0))];
+const TIER = s => [0, 0, 1, 0, 1, 0, 1, 2][Math.max(0, Math.min(7, s || 0))];
+function aura(stage){ const t = TIER(stage); if (!t) return "";
+  const c = t === 2 ? "#F5C518" : "#9FD8FF", n = t === 2 ? 8 : 4;
+  return `<ellipse cx="100" cy="194" rx="${t === 2 ? 74 : 64}" ry="${t === 2 ? 13 : 10}" fill="none" stroke="${c}" stroke-width="${t === 2 ? 4 : 3}" opacity=".85"/>` +
+    [...Array(n)].map((_, i) => { const a = i / n * Math.PI * 2 + .4, x = 100 + Math.cos(a) * 86, y = 104 + Math.sin(a) * 82; return `<path d="M${x.toFixed(1)} ${(y - 8).toFixed(1)} l2.6 5.4 5.4 2.6 -5.4 2.6 -2.6 5.4 -2.6 -5.4 -5.4 -2.6 5.4 -2.6z" fill="${c}"/>`; }).join("") +
+    (t === 2 ? `<circle cx="100" cy="104" r="96" fill="none" stroke="#FFE9A8" stroke-width="6" opacity=".35"/>` : ""); }
+const withAura = (svg, stage) => TIER(stage) ? svg.replace(/<\/svg>\s*$/, aura(stage) + "</svg>") : svg;
 /* 進化條件：經驗值＋闖完指定的區 */
-const PET_GATE = [null, { xp: 200, any: ["c", "o"], txt: "闖完治療區或留觀區闖關地圖" }, { xp: 600, all: ["p", "r"], txt: "闖完兒科與急救區闖關地圖" }, { xp: 1200, all: ["t", "l"], txt: "闖完檢傷與 Leader 闖關地圖" }];
+const PET_GATE = [null,
+  { xp: 200, any: ["c", "o"], txt: "闖完治療區或留觀區闖關地圖" },
+  { xp: 450, all: ["c", "o"], txt: "治療區與留觀區都闖完" },
+  { xp: 800, all: ["p"], txt: "闖完兒科闖關地圖" },
+  { xp: 1200, all: ["r"], txt: "闖完急救區闖關地圖" },
+  { xp: 1700, all: ["t"], txt: "闖完檢傷闖關地圖" },
+  { xp: 2300, all: ["l"], txt: "闖完 Leader 闖關地圖" },
+  { xp: 3000, all: ["s"], sims: 5, txt: "闖完特殊教學＋參加 5 場團隊擬真" }];
 const PET_XP = { food: 20, water: 10, snack: 30 };
 const ZONE_NAME = { c: "治療區", o: "留觀區", p: "兒科", r: "急救區", t: "檢傷", l: "Leader", s: "特殊教學" };
 
@@ -293,7 +311,7 @@ const PET_ACC = {
   vest: () => `<path d="M64 128 Q100 146 136 128 L138 172 Q100 184 62 172Z" fill="#FF8A1F" opacity=".95" ${pS}/><path d="M64 152 Q100 166 136 152" stroke="#FFF36B" stroke-width="6" fill="none"/>`,
   horn: () => `<g transform="rotate(-24 40 140)"><path d="M24 132 L52 122 L52 154 L24 144Z" fill="#F5F5F5" ${pS} stroke-linejoin="round"/><rect x="16" y="132" width="10" height="12" rx="2" fill="#6650C0" stroke="${POL}" stroke-width="2"/><path d="M58 126 q8 12 0 24" fill="none" stroke="#6650C0" stroke-width="3" stroke-linecap="round"/></g>`
 };
-function petSVG(sp, stage, opt = {}){ return to3D(petSVG0(sp, stage, opt)); }
+function petSVG(sp, stage, opt = {}){ return withAura(to3D(petSVG0(sp, FORM(stage), opt)), stage); }
 function petSVG0(sp, stage, opt = {}){
   const D = PET_DRAW[sp] || PET_DRAW.bear, c = (PET_SP[sp] || PET_SP.bear).c;
   if (stage <= 0) return `<svg viewBox="0 0 200 210" class="petsvg" role="img" aria-label="${PET_SP[sp].n}・幼年期"><ellipse cx="100" cy="196" rx="70" ry="8" fill="#000" opacity=".1"/>
@@ -302,15 +320,15 @@ function petSVG0(sp, stage, opt = {}){
     ${opt.awake ? "" : `<text x="150" y="70" font-size="22" fill="#7a8a9a">z</text><text x="164" y="52" font-size="15" fill="#7a8a9a">z</text>`}</svg>`;
   const acc = stage === 1 ? [PET_ACC.scarf(c), PET_ACC.steth()] : stage === 2 ? [PET_ACC.scarf(c), PET_ACC.steth(), PET_ACC.cap(), PET_ACC.kit()] : [PET_ACC.vest(), PET_ACC.steth(), PET_ACC.cap(), PET_ACC.horn(), PET_ACC.kit()];
   const sc = [.8, .86, .93, 1][stage], glow = stage === 3;
-  return `<svg viewBox="0 0 200 210" class="petsvg" role="img" aria-label="${PET_SP[sp].n}・${PET_STAGE[stage]}">${glow ? `<defs><radialGradient id="pg${sp}"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="110" r="98" fill="url(#pg${sp})"/>` : ""}
+  return `<svg viewBox="0 0 200 210" class="petsvg" role="img" aria-label="${PET_SP[sp].n}・${PET_FORM_N[stage]}">${glow ? `<defs><radialGradient id="pg${sp}"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="110" r="98" fill="url(#pg${sp})"/>` : ""}
     <ellipse cx="100" cy="194" rx="54" ry="7" fill="#000" opacity=".12"/>
     <g transform="translate(100 196) scale(${sc}) translate(-100 -196)">${D({ tails: sp === "fox" ? [1, 1, 3, 9][stage] : 1, wing: stage >= 2 })}${acc.join("")}</g>
     ${glow ? [[26, 40], [170, 50], [20, 150], [180, 138]].map(([x, y]) => `<path d="M${x} ${y - 9} l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z" fill="#F5C518"/>`).join("") : ""}</svg>`;
 }
-const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][stage] ? `<img class="petimg" src="${PET_IMG[sp][stage]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
+const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.11.30-b";
+const PET_VER = "2026.11.30-c";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -351,9 +369,10 @@ function st(){
   const P = G.data.pet; if (!P) return null;
   const E = earned(), fed = Object.assign({ food: 0, water: 0, snack: 0, toy: 0 }, P.fed || {});
   const have = {}; ["food", "water", "snack", "toy"].forEach(k => have[k] = Math.max(0, E[k] - fed[k]));
+  if (!P.v8) { P.stage = [0, 1, 4, 6][P.stage || 0] || 0; P.v8 = 1; save(); }
   const xp = P.xp || 0, lv = Math.floor(xp / 100) + 1, stage = P.stage || 0, gate = PET_GATE[stage + 1];
   const gz = gate ? (gate.any || gate.all).map(z => ({ z, n: ZONE_NAME[z], ok: zoneDone(z), q: zoneInfo(z) })) : [];
-  const zoneOk = gate ? (gate.any ? gz.some(x => x.ok) : gz.every(x => x.ok)) : false;
+  const zoneOk = gate ? (gate.any ? gz.some(x => x.ok) : gz.every(x => x.ok)) && (!gate.sims || G.sims >= gate.sims) : false;
   return { P, E, have, xp, lv, stage, gate, gz, zoneOk, can: !!gate && xp >= gate.xp && zoneOk, total: have.food + have.water + have.snack + have.toy, zonesDone: ZORDER.filter(zoneDone) };
 }
 let SAVE_T = 0;
@@ -377,16 +396,17 @@ const OUT = {
 };
 const SLOTS = [["head", "頭"], ["face", "臉"], ["neck", "脖子"], ["body", "身上"], ["hand", "右手"], ["hand2", "左手"]];
 const outOpen = k => !OUT[k].z || zoneDone(OUT[k].z);
-function defOutfit(stage){ return stage === 0 ? {} : stage === 1 ? { neck: "steth" } : stage === 2 ? { neck: "steth", head: "treat", hand: "kit" } : { body: "vest", neck: "steth", head: "treat", hand2: "horn", hand: "kit" }; }
+function defOutfit(stage){ stage = FORM(stage); return stage === 0 ? {} : stage === 1 ? { neck: "steth" } : stage === 2 ? { neck: "steth", head: "treat", hand: "kit" } : { body: "vest", neck: "steth", head: "treat", hand2: "horn", hand: "kit" }; }
 function draw(sp, stage, outfit, opt = {}){
-  if (PET_IMG[sp] && PET_IMG[sp][stage]) return `<div class="pimgw"><img class="petimg" src="${PET_IMG[sp][stage]}" alt="${esc(PET_SP[sp].n)}" decoding="async">${outfit ? `<div class="obadges">${Object.values(outfit).filter(k => k && OUT[k] && OUT[k].z).map(k => `<span>${esc(OUT[k].n)}</span>`).join("")}</div>` : ""}</div>`;
+  const f = FORM(stage);
+  if (PET_IMG[sp] && PET_IMG[sp][f]) return `<div class="pimgw ${TIER(stage) ? "aura" + TIER(stage) : ""}"><img class="petimg" src="${PET_IMG[sp][f]}" alt="${esc(PET_SP[sp].n)}" decoding="async">${outfit ? `<div class="obadges">${Object.values(outfit).filter(k => k && OUT[k] && OUT[k].z).map(k => `<span>${esc(OUT[k].n)}</span>`).join("")}</div>` : ""}</div>`;
   if (stage <= 0 && !outfit) return petSVG(sp, 0, opt);
   if (!outfit) return petSVG(sp, stage, opt);
-  const D = PET_DRAW[sp], c = PET_SP[sp].c, sc = [.8, .86, .93, 1][stage], glow = stage === 3;
+  const D = PET_DRAW[sp], c = PET_SP[sp].c, sc = [.8, .86, .93, 1][f], glow = f === 3;
   const acc = SLOTS.map(s => outfit[s[0]]).filter(k => k && OUT[k] && OUT[k].g).map(k => OUT[k].g(c)).join("");
-  return to3D(`<svg viewBox="0 0 200 210" class="petsvg" role="img" aria-label="${PET_SP[sp].n}">${glow ? `<defs><radialGradient id="g${sp}"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="110" r="98" fill="url(#g${sp})"/>` : ""}
-    <ellipse cx="100" cy="194" rx="54" ry="7" fill="#000" opacity=".12"/><g transform="translate(100 196) scale(${sc}) translate(-100 -196)">${D({ tails: sp === "fox" ? [1, 1, 3, 9][stage] : 1, wing: stage >= 2, sleep: opt.sleep })}${acc}</g>
-    ${glow ? [[26, 40], [170, 50], [20, 150], [180, 138]].map(([x, y]) => `<path d="M${x} ${y - 9} l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z" fill="#F5C518"/>`).join("") : ""}</svg>`);
+  return withAura(to3D(`<svg viewBox="0 0 200 210" class="petsvg" role="img" aria-label="${PET_SP[sp].n}">${glow ? `<defs><radialGradient id="g${sp}"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="110" r="98" fill="url(#g${sp})"/>` : ""}
+    <ellipse cx="100" cy="194" rx="54" ry="7" fill="#000" opacity=".12"/><g transform="translate(100 196) scale(${sc}) translate(-100 -196)">${D({ tails: sp === "fox" ? [1, 1, 3, 9][f] : 1, wing: f >= 2, sleep: opt.sleep })}${acc}</g>
+    ${glow ? [[26, 40], [170, 50], [20, 150], [180, 138]].map(([x, y]) => `<path d="M${x} ${y - 9} l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z" fill="#F5C518"/>`).join("") : ""}</svg>`), stage);
 }
 /* 造型（skin）：整套換。正式插圖到了，在 PET_SKIN_IMG 填檔名就會整張換圖；還沒有圖時用配件組合示意 */
 const SKINS = [
@@ -416,7 +436,7 @@ const ROOMS = [
       <rect x="290" y="44" width="80" height="54" rx="6" fill="#fff" stroke="#8FA6B8" stroke-width="3"/><path d="M302 60 h56 M302 72 h40 M302 84 h48" stroke="#C3D2DE" stroke-width="4"/>
       <rect x="312" y="150" width="34" height="40" rx="6" fill="#fff" stroke="#8FA6B8" stroke-width="3"/><path d="M346 160 q14 4 0 18" fill="none" stroke="#8FA6B8" stroke-width="3"/><path d="M322 140 q4 -8 0 -14 M334 140 q4 -8 0 -14" stroke="#C3D2DE" stroke-width="3" fill="none"/>
       <rect x="50" y="160" width="40" height="32" rx="4" fill="#E5484D"/><path d="M70 166 v20 M60 176 h20" stroke="#fff" stroke-width="5"/>` },
-  { id: "sky", n: "星空草地", need: S => S.stage >= 2, how: "進化到進階期解鎖", svg: () => `<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A55"/><stop offset="1" stop-color="#4B5FA8"/></linearGradient></defs><rect width="400" height="260" fill="url(#skyg)"/>
+  { id: "sky", n: "星空草地", need: S => S.stage >= 3, how: "進化到第 4 階（進階期）解鎖", svg: () => `<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A55"/><stop offset="1" stop-color="#4B5FA8"/></linearGradient></defs><rect width="400" height="260" fill="url(#skyg)"/>
       ${[[40, 30], [90, 60], [150, 24], [220, 50], [280, 20], [340, 64], [370, 30], [120, 100], [310, 110]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join("")}<circle cx="330" cy="50" r="22" fill="#FFF3B0"/><circle cx="340" cy="44" r="20" fill="url(#skyg)"/>
       <path d="M0 196 Q100 170 200 190 T400 186 V260 H0Z" fill="#3E7D4F"/><path d="M0 214 Q120 196 240 212 T400 208 V260 H0Z" fill="#4E9A60"/>` }
 ];
@@ -451,7 +471,7 @@ function adopt(){
     <div class="adopt">${PET_ORDER.map(k => { const s = PET_SP[k]; return `<button class="ac" data-sp="${k}" style="--pc:${s.c}"><div class="aca">${petSVG(k, 1)}</div><b>${esc(s.n)}</b><span>${esc(s.tag)}</span><small>${esc(s.trait)}</small></button>`; }).join("")}</div>
     <section class="card" id="ab" hidden><b id="abT"></b><label class="fld">幫牠取名字（可以之後再改）<input id="nm" maxlength="8"></label><button class="btn big" id="go">領養！</button><p class="hint">領養後，你之前在學習站闖過的關卡也會變成飼料，可以馬上餵。</p></section>`;
   $("main").onclick = e => { const b = e.target.closest("[data-sp]"); if (b) { pick = b.dataset.sp; document.querySelectorAll("[data-sp]").forEach(x => x.classList.toggle("on", x === b)); $("ab").hidden = false; $("abT").textContent = `你選了：${PET_SP[pick].n}（${PET_SP[pick].tag}）`; $("nm").value = PET_SP[pick].n; $("ab").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    if (e.target.closest("#go") && pick) { G.data.pet = { sp: pick, name: ($("nm").value || "").trim().slice(0, 8) || PET_SP[pick].n, stage: 0, xp: 0, fed: { food: 0, water: 0, snack: 0, toy: 0 }, aff: 1, born: dayKey(), wd: [] }; save(true); confetti(); G.tab = "home"; location.hash = "home"; paint(); } };
+    if (e.target.closest("#go") && pick) { G.data.pet = { sp: pick, name: ($("nm").value || "").trim().slice(0, 8) || PET_SP[pick].n, stage: 0, v8: 1, xp: 0, fed: { food: 0, water: 0, snack: 0, toy: 0 }, aff: 1, born: dayKey(), wd: [] }; save(true); confetti(); G.tab = "home"; location.hash = "home"; paint(); } };
 }
 
 /* ---------- 小屋（首頁） ---------- */
@@ -465,7 +485,7 @@ function home(S){
       <div class="petw" id="pet" role="button" tabindex="0" aria-label="摸摸牠">${petNow(S)}</div>
       <div class="acts">${[["pat", "🖐", "摸摸", "#E5484D"], ["feed", "🍖", "餵食", "#E58A3C"], ["play", "⚽", "玩耍", "#2F9E6B"], ["cheer", "📣", "加油", "#C99A06"], ["sleep", "🌙", "睡覺", "#5B78C7"]].map(a => `<button data-act="${a[0]}" style="--ac:${a[3]}"><i>${a[1]}</i><span>${a[2]}</span></button>`).join("")}</div></section>
     <section class="card info"><div class="ih"><h2>${esc(S.P.name || sp.n)}</h2><button class="mini" id="rn">改名</button></div>
-      <div class="itag"><span class="lvp">Lv.${S.lv}</span><b>${S.stage === 3 && sp.last ? sp.last : PET_STAGE[S.stage]}</b><small>${esc(sp.n)}・${esc(sp.st[S.stage])}</small></div>
+      <div class="itag"><span class="lvp">Lv.${S.lv}</span><b>第 ${S.stage + 1} 階・${S.stage === 7 && sp.last ? sp.last : PET_STAGE[S.stage]}</b><small>${esc(sp.n)}・${esc(sp.st[FORM(S.stage)])}</small></div>
       <div class="bar big"><i style="width:${S.gate ? Math.min(100, S.xp / nx * 100) : 100}%"></i></div><small>${S.gate ? (S.xp >= nx ? `經驗 ${S.xp}・已達進化門檻 ${nx}，再完成闖關條件就能進化` : `經驗 ${S.xp} / ${nx}・下一階段：${PET_STAGE[S.stage + 1]}`) : `經驗 ${S.xp}・最終型態`}</small>
       <div class="aff">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= aff ? "on" : ""}">♥</i>`).join("")}<small>親密度</small></div>
       ${petMeters(S)}
@@ -473,9 +493,9 @@ function home(S){
       <div class="feed" id="feed">${[["food", "飼料"], ["water", "水"], ["snack", "點心"], ["toy", "玩具"]].map(([k, n]) => `<button data-feed="${k}" ${S.have[k] ? "" : "disabled"}><span class="icn">${ITEM[k](52)}</span><b>${n}</b><em class="cnt">×${S.have[k]}</em><small>+${PET_XP[k]} 經驗</small></button>`).join("")}</div>
       ${S.total > 1 ? `<button class="btn" id="all">全部餵完（${S.total} 份）</button>` : S.total ? "" : `<p class="hint">食物吃完了，去<a href="#task">做任務</a>拿更多吧！</p>`}
       ${S.gate ? `<div class="gate ${S.can ? "ok" : ""}"><b>進化到「${PET_STAGE[S.stage + 1]}」需要</b><span class="${S.xp >= S.gate.xp ? "y" : ""}">${S.xp >= S.gate.xp ? "✓" : "○"} 經驗 ${S.gate.xp}（目前 ${S.xp}）</span>
-        <span class="${S.zoneOk ? "y" : ""}">${S.zoneOk ? "✓" : "○"} ${esc(S.gate.txt)}：${S.gz.map(x => `${x.n} ${x.q ? `${x.q.n}/${x.q.tot}` : "—"}`).join("、")}</span>${S.can ? `<button class="btn big" id="evo">✨ 進化！</button>` : ""}</div>` : `<div class="gate ok"><b>🎉 最終型態：${esc(sp.st[3])}</b></div>`}
+        <span class="${S.zoneOk ? "y" : ""}">${S.zoneOk ? "✓" : "○"} ${esc(S.gate.txt)}：${S.gz.map(x => `${x.n} ${x.q ? `${x.q.n}/${x.q.tot}` : "—"}`).join("、")}${S.gate.sims ? `、擬真 ${G.sims}/${S.gate.sims} 場` : ""}</span>${S.can ? `<button class="btn big" id="evo">✨ 進化！</button>` : ""}</div>` : `<div class="gate ok"><b>🎉 最終型態：覺醒・${esc(sp.st[3])}</b></div>`}
       ${G.data.__zones ? "" : `<p class="hint warn">還沒有學習站的區域進度：請用員編登入學習站並打開一次，進度就會同步過來。</p>`}</section></div>
-    <section class="card"><h3>成長路線</h3><div class="evo">${[0, 1, 2, 3].map(i => `<div class="ev ${i <= S.stage ? "on" : ""} ${i === S.stage ? "now" : ""}"><span class="lvb">第 ${i + 1} 階・${i === 3 && sp.last ? sp.last : PET_STAGE[i]}</span>${i <= S.stage ? petArt(S.P.sp, i) : `<div class="lock">${petSVG(S.P.sp, i)}</div>`}<small>${esc(sp.st[i])}</small><em>${i ? esc(PET_GATE[i].txt) : "領養"}</em></div>`).join("")}</div></section>
+    <section class="card"><h3>成長路線</h3><div class="evo">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<div class="ev ${i <= S.stage ? "on" : ""} ${i === S.stage ? "now" : ""}"><span class="lvb">第 ${i + 1} 階・${i === 7 && sp.last ? sp.last : PET_STAGE[i]}</span>${i <= S.stage ? petArt(S.P.sp, i) : `<div class="lock">${petSVG(S.P.sp, i)}</div>`}<small>${esc(sp.st[FORM(i)])}</small><em>${i ? esc(PET_GATE[i].txt) : "領養"}</em></div>`).join("")}</div></section>
     <section class="card"><h3>小屋背景</h3><div class="rooms">${ROOMS.map(r => { const ok = r.need(S); return `<button class="rm ${R.id === r.id ? "on" : ""}" data-room="${r.id}" ${ok ? "" : "disabled"}><svg viewBox="0 0 400 260">${r.svg(S)}</svg><b>${r.n}</b><small>${ok ? (R.id === r.id ? "使用中" : "點一下換上") : "🔒 " + r.how}</small></button>`; }).join("")}</div></section>`;
   const P = S.P;
   const say = (t, cls) => { const b = $("bub"); b.textContent = t; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); const p = $("pet"); p.className = "petw"; void p.offsetWidth; if (cls) p.classList.add(cls); };
@@ -506,7 +526,7 @@ function evolve(){
   const P = S.P, from = S.stage, to = from + 1, sp = PET_SP[P.sp];
   P.stage = to; save(true);
   const ov = document.createElement("div"); ov.className = "evov";
-  ov.innerHTML = `<div class="evbox"><div class="evart"><div class="evf">${draw(P.sp, from)}</div><div class="evt">${draw(P.sp, to)}</div></div><h2>✨ ${esc(P.name || sp.n)} 進化了！</h2><b>${to === 3 && sp.last ? sp.last : PET_STAGE[to]}・${esc(sp.st[to])}</b><button class="btn big" id="evok">太棒了！</button></div>`;
+  ov.innerHTML = `<div class="evbox"><div class="evart"><div class="evf">${draw(P.sp, from)}</div><div class="evt">${draw(P.sp, to)}</div></div><h2>✨ ${esc(P.name || sp.n)} 進化了！</h2><b>第 ${to + 1} 階・${to === 7 && sp.last ? sp.last : PET_STAGE[to]}・${esc(sp.st[FORM(to)])}</b><button class="btn big" id="evok">太棒了！</button></div>`;
   document.body.appendChild(ov); confetti(); $("evok").onclick = () => { ov.remove(); paint(); };
 }
 
@@ -538,7 +558,7 @@ function streak(){ const D = G.data.daily || {}; let n = 0; const d = new Date()
 function achievements(S){
   const fed = S.P.fed || {}, dx = dexSet(S).size;
   return [["🍖", "第一口", "第一次餵食", (fed.food || 0) + (fed.water || 0) + (fed.snack || 0) + (fed.toy || 0) > 0], ["💗", "最好的朋友", "親密度滿 5 顆心", (S.P.aff || 0) >= 5],
-    ["🔥", "一週不間斷", "連續 7 天達成每日目標", streak() >= 7], ["✨", "第一次進化", "進化到成長期", S.stage >= 1], ["🎓", "進階護理", "進化到進階期", S.stage >= 2], ["📣", "急診 Leader", "進化到 Leader 期", S.stage >= 3],
+    ["🔥", "一週不間斷", "連續 7 天達成每日目標", streak() >= 7], ["✨", "第一次進化", "進化到成長期", S.stage >= 1], ["🎓", "進階護理", "進化到進階期", S.stage >= 3], ["📣", "急診 Leader", "進化到 Leader 期", S.stage >= 5], ["🌟", "覺醒", "進化到第 8 階・覺醒", S.stage >= 7],
     ["📖", "小小收藏家", "圖鑑收集 3 隻", dx >= 3], ["🏆", "全圖鑑", "圖鑑收集 6 隻", dx >= 6], ["🚑", "團隊新秀", "參加 5 場團隊擬真", G.sims >= 5], ["⭐", "滿天星", "闖關拿 30 個 3 星", S.E.snack >= 30]];
 }
 function dex(S){
@@ -925,7 +945,7 @@ ROOMS.forEach(r => {
 });
 
 /* ---------- 互動動畫（道具在寵物身上的位置依階段縮放估算） ---------- */
-const petGeo = stage => { const sc = [.8, .86, .93, 1][stage || 0], y = v => (196 - (196 - v) * sc) / 210 * 100; return { headTop: y(28), head: y(62), mouth: y(98), belly: y(150) }; };
+const petGeo = stage => { const sc = [.8, .86, .93, 1][FORM(stage)], y = v => (196 - (196 - v) * sc) / 210 * 100; return { headTop: y(28), head: y(62), mouth: y(98), belly: y(150) }; };
 function fxLayer(){ let L = document.querySelector("#pet .fxl"); if (!L) { L = document.createElement("div"); L.className = "fxl"; $("pet").appendChild(L); } return L; }
 function fxAdd(html, cls, style, ms){ const L = fxLayer(), d = document.createElement("div"); d.className = "fxo " + cls; d.innerHTML = html; Object.assign(d.style, style || {}); L.appendChild(d); setTimeout(() => d.remove(), ms || 2000); return d; }
 /* 愛心、星星：從頭頂上方冒出來 */
