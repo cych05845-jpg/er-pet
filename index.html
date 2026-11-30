@@ -203,6 +203,16 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 96px}
 .mx-cg span{font-weight:700;font-size:14px;margin-top:4px}.mx-cg small{font-size:12px;color:#7a6a5a}
 .mx-log{margin-top:12px}.mx-log div{font-size:14px;padding:3px 0;border-bottom:1px dashed #eee}
 .aura1 .petimg,.petimg.aura1{filter:drop-shadow(0 0 10px #9FD8FF)}.aura2 .petimg,.petimg.aura2{filter:drop-shadow(0 0 16px #F5C518)}
+
+.mx-fab{position:absolute;right:14px;bottom:14px;z-index:3;width:104px;height:104px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#FFB13D,#F0701E);color:#fff;box-shadow:0 8px 20px rgba(160,70,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;animation:mxbob 2.2s ease-in-out infinite;touch-action:manipulation}
+.mx-fab i{font-style:normal;font-size:38px;line-height:1}.mx-fab b{font-size:15px;margin-top:2px}.mx-fab em{position:absolute;top:-6px;right:-6px;min-width:30px;height:30px;border-radius:15px;background:#E5484D;border:3px solid #fff;font-style:normal;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.mx-fab:active{transform:scale(.93)}.mx-fab:disabled{background:radial-gradient(circle at 35% 30%,#C9C9C9,#9A9A9A);animation:none;box-shadow:none;cursor:default}
+@keyframes mxbob{50%{transform:translateY(-4px)}}
+.mx-fly{position:fixed;z-index:200;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translate(-50%,-50%)}
+.mx-fly i{font-style:normal;font-size:54px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}.mx-fly b{background:#fff;color:#C2410C;border-radius:999px;padding:4px 12px;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.18);white-space:nowrap}
+.mx-fly-dice b{color:#1D4ED8}.mx-fly-aff b{color:#DB2777}.mx-fly-comp b{color:#15803D}
+.mx-hit{animation:mxhit .6s ease-out}@keyframes mxhit{30%{transform:scale(1.18);filter:brightness(1.25)}}
+@media(max-width:640px){.mx-fab{width:88px;height:88px}.mx-fab i{font-size:32px}}
 </style></head><body><div id="app"></div>
 <script src="https://cych05845-jpg.github.io/ed-account/account-sdk.js"></script>
 <script src="config.js"></script>
@@ -328,7 +338,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.11.30-c";
+const PET_VER = "2026.11.30-e";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -596,7 +606,7 @@ const MAPX = (() => {
     { n: "檢傷燈塔", c: 0x5DA7A0, need: { all: ["t"] }, deco: "light" },
     { n: "Leader 山頂", c: 0x8E7CC3, need: { all: ["l"] }, deco: "peak" }
   ];
-  const PER = 6, N = SEC.length * PER;
+  const PER = 9, N = SEC.length * PER;
   /* 小夥伴：每段一隻，走到那段的 🌱 格就會跟上來 */
   const COMP = [
     { id: "ivy", n: "小點滴", d: "最愛排排站，跟著你到處跑", body: 0xE9F4FF, top: 0x5DB2EE },
@@ -622,13 +632,13 @@ const MAPX = (() => {
     ["交班時用 ISBAR，其中 S 代表？", ["Situation 現況", "Safety 安全", "Signature 簽名"], 0, "I 介紹、S 現況、B 背景、A 評估、R 建議。"],
     ["閉環溝通（closed-loop）指的是？", ["接收者複誦並回報完成", "大聲下指令就好", "寫在白板上"], 0, "下指令→複誦→執行→回報完成。"]
   ];
-  const kind = i => { if (i === 0) return "start"; const k = i % PER; return k === 0 ? "gate" : ["", "chest", "quiz", "surprise", "comp", "rest"][k]; };
-  const KIND = { start: ["🏁", "起點", 0xFFFFFF], gate: ["🚪", "區域入口", 0xFFFFFF], chest: ["🎁", "寶箱", 0xFFC21F], quiz: ["❓", "題目", 0x3FA9FF], surprise: ["✨", "驚喜", 0xFF6FC8], comp: ["🌱", "小夥伴", 0x4FD65A], rest: ["☕", "休息", 0xFF9F4A] };
+  const kind = i => { if (i === 0) return "start"; const k = i % PER; return k === 0 ? "gate" : ["", "chest", "quiz", "surprise", "boost", "comp", "chest", "quiz", "rest"][k]; };
+  const KIND = { start: ["🏁", "起點", 0xFFFFFF], gate: ["🚪", "區域入口", 0xFFFFFF], chest: ["🎁", "寶箱", 0xFFC21F], quiz: ["❓", "題目", 0x3FA9FF], surprise: ["✨", "驚喜", 0xFF6FC8], comp: ["🌱", "小夥伴", 0x4FD65A], rest: ["☕", "休息", 0xFF9F4A], boost: ["🚑", "救護車", 0xFF5A5A] };
   const secOpen = s => { const q = SEC[s].need; if (!q) return true; return q.any ? q.any.some(zoneDone) : q.all.every(zoneDone); };
   const lastOpen = () => { let s = 0; while (s + 1 < SEC.length && secOpen(s + 1)) s++; return s; };
   const nextOf = i => { const j = (i + 1) % N; if (j !== 0 && j % PER === 0 && !secOpen(j / PER)) return 0; return j; };
   /* 路徑座標：繞島一圈的彎曲迴圈 */
-  const P3 = i => { const a = i / N * Math.PI * 2 - Math.PI / 2, r = 9.2 + 1.3 * Math.sin(3 * a + .6) + .6 * Math.sin(7 * a); return [r * Math.cos(a), r * Math.sin(a)]; };
+  const P3 = i => { const a = i / N * Math.PI * 2 - Math.PI / 2, r = 9.7 + 1.1 * Math.sin(3 * a + .6) + .5 * Math.sin(7 * a); return [r * Math.cos(a), r * Math.sin(a)]; };
 
   let T, R, scene, cam, raf = 0, host, pet, comps = [], tiles = [], gates = [], bridge, water, mv = null, view = { th: .5, ph: .82, r: 9.5 }, look = null, petKey = "", t0 = 0, busy = false;
   const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .8, metalness: 0 }, o || {}));
@@ -682,9 +692,9 @@ const MAPX = (() => {
     tiles = []; gates = [];
     for (let i = 0; i < N; i++) { const [x, z] = P3(i), k = kind(i), K = KIND[k], s = Math.floor(i / PER), open = secOpen(s);
       const t = new T.Group(); t.position.set(x, .12, z);
-      const base = mk(new T.CylinderGeometry(.62, .7, .22, 6), M(open ? (k === "gate" || k === "start" ? SEC[s].c : K[2]) : 0xB8BEC4)); t.add(base);
-      const ring = mk(new T.CylinderGeometry(.5, .5, .04, 6), M(0xFFFFFF, { transparent: true, opacity: .55 })); ring.position.y = .12; t.add(ring);
-      if (k !== "gate") { const e = emo(K[0], .6); e.position.y = .55; t.add(e); t.userData.e = e; }
+      const base = mk(new T.CylinderGeometry(.47, .53, .22, 6), M(open ? (k === "gate" || k === "start" ? SEC[s].c : K[2]) : 0xB8BEC4)); t.add(base);
+      const ring = mk(new T.CylinderGeometry(.37, .37, .04, 6), M(0xFFFFFF, { transparent: true, opacity: .55 })); ring.position.y = .12; t.add(ring);
+      if (k !== "gate") { const e = emo(K[0], .5); e.position.y = .5; t.add(e); t.userData.e = e; }
       t.userData = Object.assign(t.userData, { i, k, base }); g.add(t); tiles.push(t);
       if (k === "gate" || k === "start") { const gt = new T.Group(); gt.position.copy(t.position); const a = Math.atan2(z, x); gt.rotation.y = -a;
         const c = open ? SEC[s].c : 0x9AA3AB; [-.7, .7].forEach(o => gt.add(mk(new T.CylinderGeometry(.09, .1, 1.6, 8), M(c), 0, .8, o))); gt.add(mk(new T.BoxGeometry(.2, .2, 1.6), M(c), 0, 1.6, 0));
@@ -721,25 +731,41 @@ const MAPX = (() => {
     return g;
   }
   /* ---------- 存檔 ---------- */
-  const MP = P => { const d = { pos: 0, used: 0, bonus: 3, lap: 0, comp: [], day: "", log: [], q: 0 }; P.map = P.map || {}; for (const k in d) if (P.map[k] === undefined) P.map[k] = d[k]; return P.map; };
+  const MP = P => { if (P.map && !P.map.p9) { P.map.pos = Math.floor((P.map.pos || 0) / 6) * 9 + ((P.map.pos || 0) % 6); P.map.p9 = 1; } const d = { p9: 1, pos: 0, used: 0, bonus: 3, lap: 0, comp: [], day: "", log: [], q: 0 }; P.map = P.map || {}; for (const k in d) if (P.map[k] === undefined) P.map[k] = d[k]; return P.map; };
   const diceHave = S => { const m = MP(S.P); return Math.max(0, S.E.food + S.E.water + G.sims * 2 + m.bonus - m.used); };
-  const gain = (S, xp) => { S.P.xp = (S.P.xp || 0) + xp; };
+  const gain = (S, xp) => { S.P.xp = (S.P.xp || 0) + xp; RW.push(["⭐", "經驗 +" + xp, "xp"]); };
   const logx = (m, x) => { m.log.unshift([dayKey(), x]); m.log = m.log.slice(0, 12); };
 
   /* ---------- 畫面 ---------- */
   function ui(S){
     const m = MP(S.P), h = diceHave(S), here = kind(m.pos), sec = SEC[Math.floor(m.pos / PER)], lo = lastOpen();
-    return `<div class="mx-hud"><div class="mx-dice"><b>🎲 × ${h}</b><small>過一關 1、每日目標 1、擬真 1 場 2、每天報到 1</small></div>
-      <button class="btn big mx-roll" id="mxRoll" ${h && !busy ? "" : "disabled"}>${busy ? "移動中…" : h ? "擲骰子" : "沒有骰子了，去學習站闖關吧"}</button></div>
-      <div class="mx-stage" id="mxStage"><div class="mx-load">載入急診島…</div><div class="mx-die" id="mxDie" hidden></div><div class="mx-pop" id="mxPop" hidden></div></div>
+    return `<div class="mx-hud"><div class="mx-dice"><b>🎲 × ${h}</b><small>骰子來源：學習站過一關 1、每日目標 1、擬真 1 場 2、每天報到 1${h ? "" : "　｜　沒有骰子了，去學習站闖關吧！"}</small></div></div>
+      <div class="mx-stage" id="mxStage"><div class="mx-load">載入急診島…</div>${fab(h)}<div class="mx-die" id="mxDie" hidden></div><div class="mx-pop" id="mxPop" hidden></div></div>
       <div class="mx-row"><div class="card mx-where"><b>📍 ${esc(sec.n)}・第 ${m.pos + 1} 格（${KIND[here][1]}）</b><span>已繞島 ${m.lap} 圈・已開放 ${lo + 1}／${SEC.length} 區</span>
         ${lo < SEC.length - 1 ? `<span class="hint">下一區「${esc(SEC[lo + 1].n)}」：闖完學習站${(SEC[lo + 1].need.any || SEC[lo + 1].need.all).map(z => ZONE_NAME[z]).join(SEC[lo + 1].need.any ? "或" : "與")}就開門；沒開門會走捷徑橋回起點。</span>` : `<span class="hint">全島都開放了！</span>`}
-        <div class="mx-leg">${["chest", "quiz", "surprise", "comp", "rest"].map(k => `<span>${KIND[k][0]} ${KIND[k][1]}</span>`).join("")}</div></div>
+        <div class="mx-leg">${["chest", "quiz", "surprise", "boost", "comp", "rest"].map(k => `<span>${KIND[k][0]} ${KIND[k][1]}</span>`).join("")}</div></div>
       <div class="card mx-comp"><b>🌱 小夥伴 ${m.comp.length}／${COMP.length}</b><div class="mx-cg">${COMP.map((c, i) => { const got = m.comp.includes(c.id); return `<div class="${got ? "" : "no"}" title="${esc(c.d)}"><i style="--cb:#${c.body.toString(16).padStart(6, "0")};--ct:#${c.top.toString(16).padStart(6, "0")}"></i><span>${got ? esc(c.n) : "？？？"}</span><small>${got ? esc(c.d) : esc(SEC[i].n)}</small></div>`; }).join("")}</div></div></div>
       ${m.log.length ? `<div class="card mx-log"><b>最近</b>${m.log.slice(0, 5).map(l => `<div><small>${esc(l[0].slice(5))}</small> ${esc(l[1])}</div>`).join("")}</div>` : ""}`;
   }
+  const fab = h => `<button class="mx-fab" id="mxRoll" ${h && !busy ? "" : "disabled"}><i>🎲</i><b>${busy ? "移動中" : h ? "擲骰子" : "沒骰子"}</b><em id="mxCnt">${h}</em></button>`;
+  /* 獎勵：按下確認後放大，再飛進經驗條／骰子／夥伴欄 */
+  const RW = [];
+  const TGT = { xp: () => document.querySelector(".xpm") || document.querySelector("#topr"), dice: () => $("mxRoll"), aff: () => document.querySelector(".xpm"), comp: () => document.querySelector(".mx-comp") };
+  function flyAll(){
+    const list = RW.splice(0), st0 = $("mxStage"); if (!list.length || !st0) return Promise.resolve();
+    const sr = st0.getBoundingClientRect(), cx = sr.left + sr.width / 2, cy = sr.top + sr.height * .45;
+    return Promise.all(list.map((r, i) => new Promise(ok => setTimeout(() => {
+      const el = document.createElement("div"); el.className = "mx-fly mx-fly-" + r[2]; el.innerHTML = `<i>${r[0]}</i><b>${esc(r[1])}</b>`; document.body.appendChild(el);
+      el.style.left = cx + "px"; el.style.top = (cy + i * 8) + "px";
+      const t = TGT[r[2]] && TGT[r[2]](), tr = t ? t.getBoundingClientRect() : { left: cx, top: 0, width: 0, height: 0 };
+      const dx = tr.left + tr.width / 2 - cx, dy = tr.top + tr.height / 2 - cy;
+      const an = el.animate([{ transform: "translate(-50%,-50%) scale(.2)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.7)", opacity: 1, offset: .3 }, { transform: "translate(-50%,-50%) scale(1.45)", opacity: 1, offset: .55 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.3)`, opacity: .7 }], { duration: 1500, easing: "cubic-bezier(.3,.7,.4,1)" });
+      an.onfinish = () => { el.remove(); if (t) { t.classList.remove("mx-hit"); void t.offsetWidth; t.classList.add("mx-hit"); } const S2 = st(); topr(S2); const c = $("mxCnt"); if (c) c.textContent = diceHave(S2); const d = document.querySelector(".mx-dice b"); if (d) d.textContent = `🎲 × ${diceHave(S2)}`; ok(); };
+    }, i * 280)))).then(() => new Promise(r => setTimeout(r, 150)));
+  }
   function pop(html, btns){ const p = $("mxPop"); if (!p) return Promise.resolve(); p.hidden = false; p.innerHTML = `<div class="mx-card">${html}<div class="mx-btns">${(btns || [["好", 0]]).map(b => `<button class="btn ${b[2] || ""}" data-pb="${b[1]}">${esc(b[0])}</button>`).join("")}</div></div>`;
-    return new Promise(ok => { p.onclick = e => { const b = e.target.closest("[data-pb]"); if (!b) return; p.hidden = true; p.innerHTML = ""; p.onclick = null; ok(+b.dataset.pb); }; }); }
+    return new Promise(ok => { p.onclick = e => { const b = e.target.closest("[data-pb]"); if (!b) return; p.hidden = true; p.innerHTML = ""; p.onclick = null; const v = +b.dataset.pb; flyAll().then(() => ok(v)); }; }); }
   async function resolve(S){
     const m = MP(S.P), k = kind(m.pos), s = Math.floor(m.pos / PER), R2 = Math.random();
     if (k === "chest") { const x = R2 < .1 ? 60 : R2 < .4 ? 30 : 15; gain(S, x); logx(m, `🎁 寶箱：經驗 +${x}`); await pop(`<div class="mx-big">🎁</div><b>打開寶箱！</b><p>${x >= 60 ? "大獎！" : ""}經驗 +${x}</p>`); }
@@ -747,14 +773,17 @@ const MAPX = (() => {
       const pick = await pop(`<div class="mx-big">❓</div><b>${esc(q[0])}</b>`, order.map(i => [q[1][i], i, "ghost"]));
       const ok = pick === q[2]; gain(S, ok ? 40 : 10); logx(m, `❓ 題目：${ok ? "答對 +40" : "答錯 +10"}`);
       await pop(`<div class="mx-big">${ok ? "⭕" : "💡"}</div><b>${ok ? "答對了！經驗 +40" : "差一點！經驗 +10"}</b><p>${esc(q[3])}</p>`); }
-    else if (k === "surprise") { if (R2 < .35) { m.bonus++; logx(m, "✨ 驚喜：多一顆骰子"); await pop(`<div class="mx-big">🎲</div><b>撿到一顆骰子！</b>`); }
-      else if (R2 < .7) { gain(S, 25); S.P.aff = Math.min(5, (S.P.aff || 0) + 1); logx(m, "✨ 驚喜：同事請喝飲料，經驗 +25"); await pop(`<div class="mx-big">🧋</div><b>學姊請喝飲料！</b><p>經驗 +25，親密度 +1</p>`); }
-      else { const miss = COMP.find(c => !m.comp.includes(c.id) && COMP.indexOf(c) <= lastOpen()); if (miss) { m.comp.push(miss.id); addComp(miss); logx(m, `✨ 驚喜：${miss.n} 跑來跟著你`); await pop(`<div class="mx-big">🌱</div><b>${esc(miss.n)} 從草叢跑出來了！</b><p>${esc(miss.d)}</p>`); }
+    else if (k === "surprise") { if (R2 < .35) { m.bonus++; RW.push(["🎲", "骰子 +1", "dice"]); logx(m, "✨ 驚喜：多一顆骰子"); await pop(`<div class="mx-big">🎲</div><b>撿到一顆骰子！</b>`); }
+      else if (R2 < .7) { gain(S, 25); S.P.aff = Math.min(5, (S.P.aff || 0) + 1); RW.push(["💗", "親密度 +1", "aff"]); logx(m, "✨ 驚喜：同事請喝飲料，經驗 +25"); await pop(`<div class="mx-big">🧋</div><b>學姊請喝飲料！</b><p>經驗 +25，親密度 +1</p>`); }
+      else { const miss = COMP.find(c => !m.comp.includes(c.id) && COMP.indexOf(c) <= lastOpen()); if (miss) { m.comp.push(miss.id); addComp(miss); RW.push(["🌱", miss.n, "comp"]); logx(m, `✨ 驚喜：${miss.n} 跑來跟著你`); await pop(`<div class="mx-big">🌱</div><b>${esc(miss.n)} 從草叢跑出來了！</b><p>${esc(miss.d)}</p>`); }
         else { gain(S, 25); logx(m, "✨ 驚喜：經驗 +25"); await pop(`<div class="mx-big">🌈</div><b>看到彩虹！經驗 +25</b>`); } } }
-    else if (k === "comp") { const c = COMP[s]; if (!m.comp.includes(c.id)) { m.comp.push(c.id); addComp(c); logx(m, `🌱 ${c.n} 加入隊伍`); await pop(`<div class="mx-big">🌱</div><b>${esc(c.n)} 加入隊伍！</b><p>${esc(c.d)}</p>`); }
+    else if (k === "comp") { const c = COMP[s]; if (!m.comp.includes(c.id)) { m.comp.push(c.id); addComp(c); RW.push(["🌱", c.n, "comp"]); logx(m, `🌱 ${c.n} 加入隊伍`); await pop(`<div class="mx-big">🌱</div><b>${esc(c.n)} 加入隊伍！</b><p>${esc(c.d)}</p>`); }
       else { gain(S, 15); logx(m, `🌱 ${c.n} 帶你找到點心，經驗 +15`); await pop(`<div class="mx-big">🍪</div><b>${esc(c.n)} 帶你找到小點心</b><p>經驗 +15</p>`); } }
+    else if (k === "boost") { await pop(`<div class="mx-big">🚑</div><b>搭上救護車！</b><p>往前衝 3 格</p>`);
+      for (let j = 0; j < 3; j++) { const a = m.pos, b = nextOf(a); await hop(a, b, b === 0 && a !== N - 1); m.pos = b; if (b === 0) { m.lap++; m.bonus++; RW.push(["🎲", "骰子 +1", "dice"]); gain(S, 50); logx(m, "🏁 救護車載回起點：經驗 +50、骰子 +1"); await flyAll(); } }
+      if (kind(m.pos) !== "boost") return resolve(S); }
     else if (k === "gate") { gain(S, 10); logx(m, `🚪 來到${SEC[s].n}：經驗 +10`); await pop(`<div class="mx-big">🚪</div><b>歡迎來到「${esc(SEC[s].n)}」</b><p>經驗 +10</p>`); }
-    else if (k === "rest") { S.P.aff = Math.min(5, (S.P.aff || 0) + 1); gain(S, 10); logx(m, "☕ 休息：親密度 +1、經驗 +10"); await pop(`<div class="mx-big">☕</div><b>休息一下</b><p>親密度 +1、經驗 +10</p>`); }
+    else if (k === "rest") { S.P.aff = Math.min(5, (S.P.aff || 0) + 1); RW.push(["💗", "親密度 +1", "aff"]); gain(S, 10); logx(m, "☕ 休息：親密度 +1、經驗 +10"); await pop(`<div class="mx-big">☕</div><b>休息一下</b><p>親密度 +1、經驗 +10</p>`); }
   }
   async function roll(S){
     if (busy || !diceHave(S)) return; busy = true; const m = MP(S.P); m.used++; save(true); paintHud(S);
@@ -763,12 +792,12 @@ const MAPX = (() => {
     die.textContent = F[n - 1]; die.style.transform = ""; await new Promise(r => setTimeout(r, 500)); die.hidden = true;
     for (let k = 0; k < n; k++) { const a = m.pos, b = nextOf(a); const short = b === 0 && a !== N - 1;
       await hop(a, b, short); m.pos = b;
-      if (b === 0) { m.lap++; m.bonus++; gain(S, 50); logx(m, `🏁 ${short ? "走捷徑橋" : "繞島"}回到起點：經驗 +50、骰子 +1`); toast(`🏁 回到起點！經驗 +50、骰子 +1`); } }
+      if (b === 0) { m.lap++; m.bonus++; RW.push(["🎲", "骰子 +1", "dice"]); gain(S, 50); logx(m, `🏁 ${short ? "走捷徑橋" : "繞島"}回到起點：經驗 +50、骰子 +1`); toast(`🏁 回到起點！`); await flyAll(); } }
     await resolve(S); save(true); busy = false; paintHud(S);
   }
   function hop(a, b, long){ return new Promise(ok => { const A = P3(a), B = P3(b); mv = { A, B, t: performance.now(), d: long ? 900 : 380, h: long ? 1.6 : .7, ok }; }); }
   function addComp(c){ const o = makeComp(c), j = comps.length, b = P3((MP(st().P).pos - 1 - Math.floor(j / 2) + N) % N); o.position.set(b[0] + (j % 2 ? .35 : -.35), 0, b[1] + (Math.random() - .5) * .3); o.userData.v = 0; scene.add(o); comps.push(o); }
-  function paintHud(S){ const h = diceHave(S), b = $("mxRoll"); if (b) { b.disabled = !h || busy; b.textContent = busy ? "移動中…" : h ? "擲骰子" : "沒有骰子了，去學習站闖關吧"; } const d = document.querySelector(".mx-dice b"); if (d) d.textContent = `🎲 × ${h}`;
+  function paintHud(S){ const h = diceHave(S), b = $("mxRoll"); if (b) { b.disabled = !h || busy; b.querySelector("b").textContent = busy ? "移動中" : h ? "擲骰子" : "沒骰子"; b.querySelector("em").textContent = h; } const d = document.querySelector(".mx-dice b"); if (d) d.textContent = `🎲 × ${h}`;
     if (!busy) { const S2 = st(); const keep = $("mxStage"); const tmp = document.createElement("div"); tmp.innerHTML = ui(S2); const nr = tmp.querySelector(".mx-row"), ol = tmp.querySelector(".mx-log");
       const r0 = document.querySelector(".mx-row"); if (r0 && nr) r0.replaceWith(nr); const l0 = document.querySelector(".mx-log"); if (l0) l0.remove(); if (ol) document.querySelector(".mx-row").after(ol); topr(S2); } }
 
