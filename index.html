@@ -189,7 +189,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 96px}
 .mx-stage canvas{display:block;width:100%}.mx-load{padding:60px 20px;text-align:center;color:#466}
 .mx-die{position:absolute;left:50%;top:40%;transform-origin:center;margin:-60px 0 0 -50px;width:100px;text-align:center;font-size:96px;line-height:1;color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .06s;pointer-events:none}
 .mx-pop[hidden],.mx-die[hidden]{display:none!important}
-.mx-pop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,30,40,.28);padding:14px}
+.mx-pop{z-index:6;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,30,40,.28);padding:14px}
 .mx-card{background:#fff;border-radius:18px;padding:18px 18px 14px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:mxin .25s ease-out}
 .mx-card b{font-size:18px;display:block;margin:4px 0}.mx-card p{margin:6px 0;color:#5a4a3a}
 .mx-big{font-size:46px}.mx-btns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
@@ -213,6 +213,15 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 96px}
 .mx-fly-dice b{color:#1D4ED8}.mx-fly-aff b{color:#DB2777}.mx-fly-comp b{color:#15803D}
 .mx-hit{animation:mxhit .6s ease-out}@keyframes mxhit{30%{transform:scale(1.18);filter:brightness(1.25)}}
 @media(max-width:640px){.mx-fab{width:88px;height:88px}.mx-fab i{font-size:32px}}
+
+.mx-ico{position:absolute;left:12px;top:12px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:0;background:rgba(255,255,255,.92);border:3px solid #fff;border-radius:16px;padding:6px 10px 5px;box-shadow:0 4px 12px rgba(0,0,0,.15);cursor:pointer;font:inherit}
+.mx-ico i{font-style:normal;font-size:26px;line-height:1}.mx-ico b{font-size:14px;color:#2F7D3A}.mx-ico small{font-size:11px;color:#6a5a4a}
+.mx-bag .mx-bg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 6px}
+.mx-bi{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:14px;background:color-mix(in srgb,var(--bc) 12%,#fff)}
+.mx-bi i{font-style:normal;font-size:26px}.mx-bi b{font-size:18px;color:var(--bc)}.mx-bi small{font-size:12px;color:#6a5a4a}
+.mx-tot{color:#7a6a5a}.mx-lg{margin-top:8px;border-top:1px dashed #eee;padding-top:6px}.mx-lg div{font-size:13px;padding:2px 0;color:#5a4a3a}
+.mx-card .mx-cg{text-align:left;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.mx-card{max-height:92%;overflow:auto}
+@media(max-width:480px){.mx-bag .mx-bg{grid-template-columns:repeat(3,1fr)}}
 </style></head><body><div id="app"></div>
 <script src="https://cych05845-jpg.github.io/ed-account/account-sdk.js"></script>
 <script src="config.js"></script>
@@ -338,7 +347,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.11.30-e";
+const PET_VER = "2026.11.30-f";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -740,19 +749,26 @@ const MAPX = (() => {
   function ui(S){
     const m = MP(S.P), h = diceHave(S), here = kind(m.pos), sec = SEC[Math.floor(m.pos / PER)], lo = lastOpen();
     return `<div class="mx-hud"><div class="mx-dice"><b>🎲 × ${h}</b><small>骰子來源：學習站過一關 1、每日目標 1、擬真 1 場 2、每天報到 1${h ? "" : "　｜　沒有骰子了，去學習站闖關吧！"}</small></div></div>
-      <div class="mx-stage" id="mxStage"><div class="mx-load">載入急診島…</div>${fab(h)}<div class="mx-die" id="mxDie" hidden></div><div class="mx-pop" id="mxPop" hidden></div></div>
+      <div class="mx-stage" id="mxStage"><div class="mx-load">載入急診島…</div>${fab(h)}<button class="mx-ico" id="mxCompBtn" aria-label="小夥伴"><i>🌱</i><b>${m.comp.length}／${COMP.length}</b><small>小夥伴</small></button><div class="mx-die" id="mxDie" hidden></div><div class="mx-pop" id="mxPop" hidden></div></div>
       <div class="mx-row"><div class="card mx-where"><b>📍 ${esc(sec.n)}・第 ${m.pos + 1} 格（${KIND[here][1]}）</b><span>已繞島 ${m.lap} 圈・已開放 ${lo + 1}／${SEC.length} 區</span>
         ${lo < SEC.length - 1 ? `<span class="hint">下一區「${esc(SEC[lo + 1].n)}」：闖完學習站${(SEC[lo + 1].need.any || SEC[lo + 1].need.all).map(z => ZONE_NAME[z]).join(SEC[lo + 1].need.any ? "或" : "與")}就開門；沒開門會走捷徑橋回起點。</span>` : `<span class="hint">全島都開放了！</span>`}
         <div class="mx-leg">${["chest", "quiz", "surprise", "boost", "comp", "rest"].map(k => `<span>${KIND[k][0]} ${KIND[k][1]}</span>`).join("")}</div></div>
-      <div class="card mx-comp"><b>🌱 小夥伴 ${m.comp.length}／${COMP.length}</b><div class="mx-cg">${COMP.map((c, i) => { const got = m.comp.includes(c.id); return `<div class="${got ? "" : "no"}" title="${esc(c.d)}"><i style="--cb:#${c.body.toString(16).padStart(6, "0")};--ct:#${c.top.toString(16).padStart(6, "0")}"></i><span>${got ? esc(c.n) : "？？？"}</span><small>${got ? esc(c.d) : esc(SEC[i].n)}</small></div>`; }).join("")}</div></div></div>
-      ${m.log.length ? `<div class="card mx-log"><b>最近</b>${m.log.slice(0, 5).map(l => `<div><small>${esc(l[0].slice(5))}</small> ${esc(l[1])}</div>`).join("")}</div>` : ""}`;
+      ${bagHTML(m)}</div>`;
   }
+  const TD = m => { const d = dayKey(); if (!m.td || m.td.d !== d) m.td = { d, xp: 0, dice: 0, aff: 0, chest: 0, quiz: 0 }; m.tot = m.tot || { xp: 0, chest: 0, quiz: 0 }; return m.td; };
+  function bagHTML(m){ const t = TD(m), T2 = m.tot;
+    const it = (e, n, v, c) => `<div class="mx-bi" style="--bc:${c}"><i>${e}</i><b>${v}</b><small>${n}</small></div>`;
+    return `<div class="card mx-bag"><b>🎒 今日收穫</b><div class="mx-bg">${it("⭐", "經驗", "+" + t.xp, "#F5A524")}${it("🎲", "骰子", "+" + t.dice, "#3B7FE6")}${it("🎁", "寶箱", t.chest, "#E58A3C")}${it("⭕", "答對", t.quiz, "#30A46C")}${it("💗", "親密度", "+" + t.aff, "#DB2777")}</div>
+      <small class="mx-tot">累計：經驗 +${T2.xp}・寶箱 ${T2.chest}・答對 ${T2.quiz} 題・繞島 ${m.lap} 圈</small>
+      ${m.log.length ? `<div class="mx-lg">${m.log.slice(0, 4).map(l => `<div><small>${esc(l[0].slice(5))}</small> ${esc(l[1])}</div>`).join("")}</div>` : ""}</div>`; }
+  function compHTML(m){ return `<div class="mx-big">🌱</div><b>小夥伴 ${m.comp.length}／${COMP.length}</b><p>走到各區的 🌱 格就會跟上來，一隻接一隻跟著寵物跑。</p><div class="mx-cg">${COMP.map((c, i) => { const got = m.comp.includes(c.id); return `<div class="${got ? "" : "no"}"><i style="--cb:#${c.body.toString(16).padStart(6, "0")};--ct:#${c.top.toString(16).padStart(6, "0")}"></i><span>${got ? esc(c.n) : "？？？"}</span><small>${got ? esc(c.d) : "在「" + esc(SEC[i].n) + "」"}</small></div>`; }).join("")}</div>`; }
   const fab = h => `<button class="mx-fab" id="mxRoll" ${h && !busy ? "" : "disabled"}><i>🎲</i><b>${busy ? "移動中" : h ? "擲骰子" : "沒骰子"}</b><em id="mxCnt">${h}</em></button>`;
   /* 獎勵：按下確認後放大，再飛進經驗條／骰子／夥伴欄 */
   const RW = [];
-  const TGT = { xp: () => document.querySelector(".xpm") || document.querySelector("#topr"), dice: () => $("mxRoll"), aff: () => document.querySelector(".xpm"), comp: () => document.querySelector(".mx-comp") };
+  const TGT = { xp: () => document.querySelector(".xpm") || document.querySelector("#topr"), dice: () => $("mxRoll"), aff: () => document.querySelector(".mx-bag"), comp: () => $("mxCompBtn"), bag: () => document.querySelector(".mx-bag") };
   function flyAll(){
     const list = RW.splice(0), st0 = $("mxStage"); if (!list.length || !st0) return Promise.resolve();
+    { const m = MP(st().P), t = TD(m); list.forEach(r => { const n = +((String(r[1]).match(/\d+/) || [1])[0]); if (r[2] === "xp") { t.xp += n; m.tot.xp += n; } else if (r[2] === "dice") t.dice += n; else if (r[2] === "aff") t.aff += n; }); }
     const sr = st0.getBoundingClientRect(), cx = sr.left + sr.width / 2, cy = sr.top + sr.height * .45;
     return Promise.all(list.map((r, i) => new Promise(ok => setTimeout(() => {
       const el = document.createElement("div"); el.className = "mx-fly mx-fly-" + r[2]; el.innerHTML = `<i>${r[0]}</i><b>${esc(r[1])}</b>`; document.body.appendChild(el);
@@ -761,17 +777,17 @@ const MAPX = (() => {
       const dx = tr.left + tr.width / 2 - cx, dy = tr.top + tr.height / 2 - cy;
       const an = el.animate([{ transform: "translate(-50%,-50%) scale(.2)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.7)", opacity: 1, offset: .3 }, { transform: "translate(-50%,-50%) scale(1.45)", opacity: 1, offset: .55 },
         { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.3)`, opacity: .7 }], { duration: 1500, easing: "cubic-bezier(.3,.7,.4,1)" });
-      an.onfinish = () => { el.remove(); if (t) { t.classList.remove("mx-hit"); void t.offsetWidth; t.classList.add("mx-hit"); } const S2 = st(); topr(S2); const c = $("mxCnt"); if (c) c.textContent = diceHave(S2); const d = document.querySelector(".mx-dice b"); if (d) d.textContent = `🎲 × ${diceHave(S2)}`; ok(); };
+      an.onfinish = () => { el.remove(); if (t) { t.classList.remove("mx-hit"); void t.offsetWidth; t.classList.add("mx-hit"); } const S2 = st(); topr(S2); { const cb = $("mxCompBtn"); if (cb) cb.querySelector("b").textContent = `${MP(S2.P).comp.length}／${COMP.length}`; const bg = document.querySelector(".mx-bag"); if (bg) bg.outerHTML = bagHTML(MP(S2.P)); } const c = $("mxCnt"); if (c) c.textContent = diceHave(S2); const d = document.querySelector(".mx-dice b"); if (d) d.textContent = `🎲 × ${diceHave(S2)}`; ok(); };
     }, i * 280)))).then(() => new Promise(r => setTimeout(r, 150)));
   }
   function pop(html, btns){ const p = $("mxPop"); if (!p) return Promise.resolve(); p.hidden = false; p.innerHTML = `<div class="mx-card">${html}<div class="mx-btns">${(btns || [["好", 0]]).map(b => `<button class="btn ${b[2] || ""}" data-pb="${b[1]}">${esc(b[0])}</button>`).join("")}</div></div>`;
     return new Promise(ok => { p.onclick = e => { const b = e.target.closest("[data-pb]"); if (!b) return; p.hidden = true; p.innerHTML = ""; p.onclick = null; const v = +b.dataset.pb; flyAll().then(() => ok(v)); }; }); }
   async function resolve(S){
     const m = MP(S.P), k = kind(m.pos), s = Math.floor(m.pos / PER), R2 = Math.random();
-    if (k === "chest") { const x = R2 < .1 ? 60 : R2 < .4 ? 30 : 15; gain(S, x); logx(m, `🎁 寶箱：經驗 +${x}`); await pop(`<div class="mx-big">🎁</div><b>打開寶箱！</b><p>${x >= 60 ? "大獎！" : ""}經驗 +${x}</p>`); }
+    if (k === "chest") { const x = R2 < .1 ? 60 : R2 < .4 ? 30 : 15; TD(m).chest++; m.tot.chest++; gain(S, x); logx(m, `🎁 寶箱：經驗 +${x}`); await pop(`<div class="mx-big">🎁</div><b>打開寶箱！</b><p>${x >= 60 ? "大獎！" : ""}經驗 +${x}</p>`); }
     else if (k === "quiz") { const q = QUIZ[m.q % QUIZ.length]; m.q++; const order = q[1].map((_, i) => i).sort(() => Math.random() - .5);
       const pick = await pop(`<div class="mx-big">❓</div><b>${esc(q[0])}</b>`, order.map(i => [q[1][i], i, "ghost"]));
-      const ok = pick === q[2]; gain(S, ok ? 40 : 10); logx(m, `❓ 題目：${ok ? "答對 +40" : "答錯 +10"}`);
+      const ok = pick === q[2]; if (ok) { TD(m).quiz++; m.tot.quiz++; } gain(S, ok ? 40 : 10); logx(m, `❓ 題目：${ok ? "答對 +40" : "答錯 +10"}`);
       await pop(`<div class="mx-big">${ok ? "⭕" : "💡"}</div><b>${ok ? "答對了！經驗 +40" : "差一點！經驗 +10"}</b><p>${esc(q[3])}</p>`); }
     else if (k === "surprise") { if (R2 < .35) { m.bonus++; RW.push(["🎲", "骰子 +1", "dice"]); logx(m, "✨ 驚喜：多一顆骰子"); await pop(`<div class="mx-big">🎲</div><b>撿到一顆骰子！</b>`); }
       else if (R2 < .7) { gain(S, 25); S.P.aff = Math.min(5, (S.P.aff || 0) + 1); RW.push(["💗", "親密度 +1", "aff"]); logx(m, "✨ 驚喜：同事請喝飲料，經驗 +25"); await pop(`<div class="mx-big">🧋</div><b>學姊請喝飲料！</b><p>經驗 +25，親密度 +1</p>`); }
@@ -834,7 +850,7 @@ const MAPX = (() => {
   async function mount(S){
     const m = MP(S.P), today = dayKey(); if (m.day !== today) { m.day = today; m.bonus++; save(); setTimeout(() => toast("🎲 今日報到：骰子 +1"), 400); }
     host = $("main"); host.innerHTML = `<section class="mx">${ui(S)}</section>`;
-    host.onclick = e => { if (e.target.closest("#mxRoll")) roll(st()); };
+    host.onclick = e => { if (e.target.closest("#mxRoll")) roll(st()); if (e.target.closest("#mxCompBtn") && !busy) pop(compHTML(MP(st().P)), [["關閉", 0]]); };
     try { T = await ld(); } catch (e) { const l = document.querySelector(".mx-load"); if (l) l.textContent = "3D 元件載入失敗（需要網路）"; return; }
     const stage = $("mxStage"); if (!stage) return;
     if (raf) cancelAnimationFrame(raf), raf = 0;
