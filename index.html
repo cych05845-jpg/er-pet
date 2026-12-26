@@ -349,7 +349,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.12.26-b";
+const PET_VER = "2026.12.27-a";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -465,7 +465,7 @@ const ROOMS = [
 const roomOf = S => ROOMS.find(r => r.id === (S.P.room || "home") && r.need(S)) || ROOMS[0];
 
 /* ---------- 頁首與分頁 ---------- */
-const TABS = [["home", "🏠", "小屋"], ["map", "🗺", "地圖"], ["task", "📋", "任務"], ["dress", "👕", "換裝"], ["dex", "📖", "圖鑑"], ["rec", "📊", "紀錄"]];
+const TABS = [["home", "🏠", "小屋"], ["map", "🎲", "遊戲室"], ["task", "📋", "任務"], ["dress", "👕", "換裝"], ["dex", "📖", "圖鑑"], ["rec", "📊", "紀錄"]];
 function shell(){
   const u = ME();
   $("app").innerHTML = `<header class="top"><a class="hubback" href="${HUB}" aria-label="回學習站">‹ 學習站</a><a class="brand" href="#home"><span class="logo">🐾</span><span><b>急診學習站寵物</b><small>陪你一起成長的急診夥伴</small></span></a><div class="topr" id="topr"></div></header>
@@ -921,7 +921,7 @@ function map(S){
   if (G.oldMap) { MAPX.mount(S); const b = document.createElement("button"); b.className = "btn ghost"; b.style.marginBottom = "12px"; b.textContent = "‹ 回新地圖"; b.onclick = e => { e.stopPropagation(); G.oldMap = false; paint(); }; $("main").prepend(b); return; }
   const key = [S.P.sp, S.stage, S.P.skin || ""].join("|"), f = $("wdf");
   if (f && f.dataset.k === key) { try { f.contentWindow.WREF && f.contentWindow.WREF(); } catch (e) {} return; }
-  const M0 = $("main"); M0.onclick = null; M0.innerHTML = `<section class="wd"><iframe id="wdf" data-k="${esc(key)}" src="world.html?v=${PET_VER}" title="急診地圖"></iframe></section>`; worldFit();
+  const M0 = $("main"); M0.onclick = null; M0.innerHTML = `<section class="wd"><iframe id="wdf" data-k="${esc(key)}" src="world.html?v=${PET_VER}" title="寵物遊戲室"></iframe></section>`; worldFit();
 }
 
 /* ---------- 啟動 ---------- */

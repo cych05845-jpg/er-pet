@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<title>急診地圖</title><meta name="robots" content="noindex">
+<title>寵物遊戲室</title><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -55,10 +55,10 @@ const $=i=>document.getElementById(i),mix=a=>{a=a.slice();for(let i=a.length-1;i
 /* ================= 存檔：進度、骰子、經驗都由寵物小屋保管 ================= */
 const S=new Proxy({},{get:(_,k)=>k==='xp'?H.xp():k==='day'?H.day():H.st()[k],set:(_,k,v)=>{if(k==='xp')H.gain(v-H.xp());else if(k!=='day')H.st()[k]=v;return true}});
 const save=()=>H.save();
-const TL=['','e','b','h'],LV={e:1,b:2,h:3},HUT=['','帳篷','小屋','醫療站'];
+const TL=['','e','b','h'],LV={e:1,b:2,h:3};
 const COMP=[['小點滴',0xE9F4FF,0x5DB2EE],['聽診小芽',0xD9F2D0,0x3FA34D],['氧氣泡泡',0xD6F0FF,0x2E9E6A],['OK 繃君',0xF6DDBF,0xF49AC1],['小監視器',0x2B3640,0x4BE08A],['燈號三兄弟',0xFFF3C4,0xF5C518],['小大聲公',0xFFE0C2,0xF08A24]];
 /* ================= 小夥伴：一次帶一隻，技能一圈用一次（只在急診島） ================= */
-const SK=[['答對多走 1 步','一般題目','出題時按，答對後多前進 1 格。'],['刪掉一個錯的選項','一般題目、關主','卡住時按，選項會少一個。'],['擋下一半的扣分','關主','選錯時會問你要不要用，穩定度只扣一半。'],['答錯可以再答一次','一般題目、關主','選錯時會問你要不要用。'],['看前面 6 格，選一格停','移動','不用擲骰子，直接走到你選的那格。'],['提醒哪座站的燈快暗了','複習','帶著就一直有效。快暗的站會閃橘燈，走到那格可以提早複習。'],['限時題多 10 秒','關主','倒數時按。']];
+const SK=[['答對多走 1 步','一般題目','出題時按，答對後多前進 1 格。'],['刪掉一個錯的選項','一般題目、關主','卡住時按，選項會少一個。'],['擋下一半的扣分','關主','選錯時會問你要不要用，穩定度只扣一半。'],['答錯可以再答一次','一般題目、關主','選錯時會問你要不要用。'],['看前面 6 格，選一格停','移動','不用擲骰子，直接走到你選的那格。'],['提醒哪一站的燈快暗了','複習','帶著就一直有效。快暗的站會閃橘光，走到那格可以提早複習。'],['限時題多 10 秒','關主','倒數時按。']];
 const bud=()=>mode==='isle'&&!S.used?S.buddy:-1,useB=()=>{S.used=1;save();hud()},half=(x,h)=>h?Math.ceil(x/2):x;
 const cs=i=>{const[n,a,b]=COMP[i],H=x=>'#'+x.toString(16).padStart(6,'0'),A=H(a),C=H(b),k='stroke="#26363b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',eye=(x,y,c='#1b2a2f')=>`<circle cx="${x-9}" cy="${y}" r="4" fill="${c}"/><circle cx="${x+9}" cy="${y}" r="4" fill="${c}"/><path d="M${x-4} ${y+6}q4 5 8 0" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${x-17}" cy="${y+6}" r="3.6" fill="#ff9d9d" opacity=".75"/><circle cx="${x+17}" cy="${y+6}" r="3.6" fill="#ff9d9d" opacity=".75"/>`,feet=`<ellipse cx="38" cy="110" rx="9" ry="5" fill="${C}" ${k}/><ellipse cx="62" cy="110" rx="9" ry="5" fill="${C}" ${k}/>`;
  const B=[()=>`${feet}<path d="M50 6v14M42 6h16" fill="none" ${k}/><path d="M50 18c6 14 30 32 30 56a30 32 0 0 1-60 0c0-24 24-42 30-56z" fill="${A}" ${k}/><path d="M22 76a28 30 0 0 0 56 0q-14 8-28 0t-28 0z" fill="${C}"/>${eye(50,64)}`,
@@ -152,11 +152,13 @@ const MAP={},NOD='沒有骰子了，去學習站過一關就有';
 const zone=i=>i?Math.floor((i-1)/6):0,kind=i=>i?PAT[(i-1)%6]:'start',ang=i=>i/N*Math.PI*2-Math.PI/2,P=i=>{const a=ang(i),r=8+.8*Math.sin(3*a+.6);return[r*Math.cos(a),r*Math.sin(a)]};
 const I=()=>S.isle,dim=s=>S.day-s.d>=24,soon=s=>!dim(s)&&S.day-s.d>=12,warn=()=>S.buddy===5?Object.entries(I().st).filter(([,s])=>soon(s)):[],lit=z=>[1,3,5].filter(k=>{const s=I().st[z*6+k];return s&&!dim(s)}).length,lm=z=>I().boss[z]>=60;
 let huts={},marks=[],water;
-function hut(i){if(huts[i])scene.remove(huts[i]);const s=I().st[i];if(!s)return;const on=!dim(s),a=ang(i),[x,z]=P(i),g=new T.Group(),W=on?0xffffff:0x8f99a3,C=on?ZN[zone(i)][2]:0x66717c,rd=on?0xE5484D:0x5a636c;
- if(s.lv===1){const t=mk(CO(.62,.95,4),M(W),0,.48,0);t.rotation.y=Math.PI/4;const c=cross(.7,rd);c.position.set(0,.45,.36);c.rotation.x=-.5;g.add(t,c)}
- else if(s.lv===2){const r=mk(CO(.78,.5,4),M(C),0,1.0,0);r.rotation.y=Math.PI/4;const c=cross(.7,rd);c.position.set(0,.5,.46);g.add(mk(BX(.9,.75,.85),M(W),0,.38,0),r,c)}
- else{const c=cross(.9,rd);c.position.set(0,1.25,.46);g.add(mk(BX(1.3,.7,.9),M(W),0,.35,0),mk(BX(.8,.85,.85),M(W),0,1.1,0),mk(BX(1.4,.1,1),M(C),0,.72,0),mk(BX(.9,.1,.95),M(C),0,1.56,0),c)}
- const am=S.buddy===5&&soon(s),l=mk(SP(am?.26:.15),am?M(0xFF8A1F,{emissive:0xFF5A00,emissiveIntensity:1}):on?M(0xFFE9A0,{emissive:0xFFC83D,emissiveIntensity:1}):M(0x555c60),.55,.95+s.lv*.2,.2);g.add(mk(CY(.03,.03,.9+s.lv*.2,6),M(0x55636b),.55,.45+s.lv*.1,.2),l);const r=1.45;g.position.set(x+Math.cos(a)*r,.02,z+Math.sin(a)*r);g.rotation.y=Math.PI/2-a;g.userData.am=am&&l;scene.add(g);huts[i]=g;return g}
+/* 點亮的站：地面光圈＋光柱＋小光球。亮度 1–3 格看難度，太久沒複習就變灰 */
+function hut(i){if(huts[i])scene.remove(huts[i]);const s=I().st[i];if(!s)return;const on=!dim(s),am=S.buddy===5&&soon(s),a=ang(i),[x,z]=P(i),g=new T.Group(),C=am?0xFF7A1A:new T.Color(ZN[zone(i)][2]).lerp(new T.Color(0xFFD54A),.55).getHex(),tr=(geo,c,o)=>{const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide}));m.castShadow=false;m.renderOrder=-1;return m};
+ for(let k=0;k<s.lv;k++){const q=tr(new T.RingGeometry(.8+k*.16,.9+k*.16,40),on?C:0x7f8a90,on?.95:.6);q.rotation.x=-Math.PI/2;q.position.y=.07+k*.004;g.add(q)}
+ if(on){const h=1+s.lv*1.15,q=tr(new T.CylinderGeometry(.5+s.lv*.1,.72,h,28,1,true),0xFFF3B8,.24+s.lv*.05);q.position.y=.2+h/2;g.add(q);const d=tr(new T.CircleGeometry(.7,32),0xFFF6CF,.6),e=tr(new T.CircleGeometry(1.05+s.lv*.16,40),0xFFE27A,.42);[d,e].forEach(m=>{m.rotation.x=-Math.PI/2;g.add(m)});d.position.y=.213;e.position.y=.062}
+ const B=[];for(let k=0;k<s.lv;k++){const o=mk(SP(am?.2:.15),on?M(am?0xFF8A1F:0xFFE48A,{emissive:am?0xFF5A00:0xFFC02E,emissiveIntensity:1}):M(0x59636a));o.castShadow=false;B.push(o);g.add(o)}
+ g.position.set(x,0,z);g.userData={orb:B,on,am,k:i*1.7,y:.75+s.lv*.18};orb(g,0);scene.add(g);huts[i]=g;return g}
+const orb=(g,t)=>{const u=g.userData;u.orb.forEach((o,k)=>{const a=(u.on?t*.9:0)+u.k+k*2.0944;o.position.set(Math.cos(a)*.86,u.on?u.y+Math.sin(t*2+k*2)*.09:.24,Math.sin(a)*.86);if(u.am)o.scale.setScalar(1+Math.sin(t*6)*.35)})};
 function mark(z){if(marks[z])scene.remove(marks[z]);const on=lm(z),pale=x=>new T.Color(x).lerp(new T.Color(0xCBD3D2),.62).getHex(),c=x=>on?x:pale(x),E=(x,e)=>on?M(x,{emissive:e||x,emissiveIntensity:.75}):M(pale(x)),g=new T.Group();if(on){const b=new T.Mesh(new T.CylinderGeometry(1.1,1.9,11,28,1,true),new T.MeshBasicMaterial({color:0xFFE9A8,transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}));b.position.y=5.5;g.add(b)}
  if(z===0){const k=cross(1.6,c(0xE5484D));k.position.set(0,1.6,.83);g.add(mk(BX(2.6,1.7,1.6),M(c(0xffffff)),0,.85,0),mk(BX(1.5,2.4,1.5),M(c(0xF4F7F8)),0,1.2,0),mk(BX(1.6,.14,1.7),M(c(0xF2B63C)),0,2.45,0),k,mk(BX(.7,.8,.1),M(c(0x2f5d73)),0,.4,.82))}
  if(z===1){const d=mk(new T.SphereGeometry(1.25,20,12,0,Math.PI*2,0,Math.PI/2),M(c(0xBDEBD0),{transparent:true,opacity:.7}));d.position.y=.5;g.add(mk(CY(1.3,1.4,.5,20),M(c(0xE8DCC8)),0,.25,0),d,mk(CO(.5,1.1,8),M(c(0x2FB54A)),0,1.05,0),mk(SP(.16),E(0xFFD54A),0,1.75,0))}
@@ -176,13 +178,13 @@ MAP.isle={
   const b=G(mk(BX(1.2,.7,.7),M(0xffffff),0,.5,0),mk(BX(.4,.5,.7),M(0xffffff),.8,.4,0),mk(BX(1.6,.1,.72),M(0xE5484D),.2,.42,0),mk(BX(.3,.12,.3),M(0x3B7FE6),0,.92,0));{const a=ang(2.5);b.position.set(5.6*Math.cos(a),0,5.6*Math.sin(a))}g.add(b);merge(g);
   huts={};marks=[];ZN.forEach((_,z)=>mark(z));Object.keys(I().st).forEach(i=>hut(+i));view.r=14;view.ph=.88;view.off=0},
  at:()=>P(I().pos),cam:p=>Math.atan2(p.x,p.z),
- tick(t){water.position.y=-.42+Math.sin(t)*.03;home.forEach((h,k)=>h.children[1].position.y=.72+Math.abs(Math.sin(t*1.8+k*1.3))*.12);Object.values(huts).forEach(g=>{if(g.userData.am)g.userData.am.scale.setScalar(1+Math.sin(t*6)*.35)});const h=marks[3]&&marks[3].userData.spin;if(h&&lm(3))h.scale.setScalar(1.15+Math.max(0,Math.sin(t*5))*.12)},
- hud(){const L=Object.values(I().st),d=L.filter(dim).length;return`<div><span>骰子</span>${H.dice()}</div><div><span>急救站</span>${L.length}／15</div>${d?`<div><span>燈暗了</span>${d}</div>`:''}${warn().length?`<div><span>快暗了</span>${warn().length}</div>`:''}<div><span>地標</span>${[0,1,2,3,4].filter(lm).length}／5</div><div><span>經驗</span>${S.xp}</div>`},
+ tick(t){water.position.y=-.42+Math.sin(t)*.03;home.forEach((h,k)=>h.children[1].position.y=.72+Math.abs(Math.sin(t*1.8+k*1.3))*.12);Object.values(huts).forEach(g=>orb(g,t));const h=marks[3]&&marks[3].userData.spin;if(h&&lm(3))h.scale.setScalar(1.15+Math.max(0,Math.sin(t*5))*.12)},
+ hud(){const L=Object.values(I().st),d=L.filter(dim).length;return`<div><span>骰子</span>${H.dice()}</div><div><span>亮燈</span>${L.length-d}／15</div>${d?`<div><span>燈暗了</span>${d}</div>`:''}${warn().length?`<div><span>快暗了</span>${warn().length}</div>`:''}<div><span>地標</span>${[0,1,2,3,4].filter(lm).length}／5</div><div><span>經驗</span>${S.xp}</div>`},
  btn:()=>H.dice()?'擲骰子':'沒有\n骰子',
- intro:()=>`<h2>急診島：把全島的燈點亮</h2><ul><li><b>？格</b>：自己選難度。答對就在那格蓋急救站，再往前走 1–3 步；答錯留在原地。</li><li><b>越難蓋越大</b>：簡單蓋帳篷、基礎蓋小屋、困難蓋醫療站，之後可以升級。</li><li><b>24 天沒複習，燈會變暗</b>：再答對一題就亮回來。</li><li><b>王格</b>：同一區有 2 座亮著的急救站，關主才出現。過關就點亮地標。</li><li><b>小夥伴</b>：一次帶一隻，各有一個技能，關主卡關時最有用。左下角可以換。</li><li><b>每擲一次用 1 顆骰子</b>：學習站過一關、每日目標、每天來報到各得 1 顆，擬真一場 2 顆。</li></ul>`,
+ intro:()=>`<h2>急診島：把全島的燈點亮</h2><ul><li><b>？格</b>：自己選難度。答對就點亮那一站，再往前走 1–3 步；答錯留在原地。</li><li><b>越難越亮</b>：簡單亮 1 格、基礎亮 2 格、困難亮 3 格，之後可以再調亮。</li><li><b>24 天沒複習，燈會變暗</b>：再答對一題就亮回來。</li><li><b>王格</b>：同一區亮了 2 站，關主才出現。過關就點亮地標。</li><li><b>小夥伴</b>：一次帶一隻，各有一個技能，關主卡關時最有用。左下角可以換。</li><li><b>每擲一次用 1 顆骰子</b>：學習站過一關、每日目標、每天來報到各得 1 顆，擬真一場 2 顆。</li></ul>`,
  soonT(){const L=warn();return S.buddy===5?`<p><b>快暗的燈：</b>${L.length?L.map(([i,s])=>`${ZN[zone(+i)][1]}（剩 ${24-S.day+s.d} 天）`).join('、'):'目前沒有'}</p>`:''},
  tap(r){if(busy)return;const v=new T.Vector3();if(!r.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.6),v))return;if(home.concat(comps).some(h=>Math.hypot(h.position.x-v.x,h.position.z-v.z)<.95))run(MAP.isle.bd)},
- async bd(){if(!await dex())return;const L=[1,2,3,4,5,6].map(n=>{const i=(I().pos+n)%N,k=kind(i),s=I().st[i],z=zone(i);return[n,k==='q'?`${TOPIC[ZN[z][0]]}題<br>${s?(dim(s)?'燈暗了':'已有'+HUT[s.lv]):'空地'}`:k==='chest'?'寶箱':k==='event'?'事件':k==='boss'?(lm(z)?'地標已亮':ready(z)?'關主在等你':'關主還沒出現'):'起點，補提示']}),c=await choose('<h2>小監視器：選一格停</h2><p>前面 6 格是這些。</p>',L.map(x=>['',`${x[0]} 步`,x[1]]).concat([['','先不用','繼續擲骰子']]));if(c>5)return;if(!H.spend(1)){say(NOD);return}useB();await walk(c+1);await land(0)},
+ async bd(){if(!await dex())return;const L=[1,2,3,4,5,6].map(n=>{const i=(I().pos+n)%N,k=kind(i),s=I().st[i],z=zone(i);return[n,k==='q'?`${TOPIC[ZN[z][0]]}題<br>${s?(dim(s)?'燈暗了':`亮 ${s.lv} 格`):'還沒點亮'}`:k==='chest'?'寶箱':k==='event'?'事件':k==='boss'?(lm(z)?'地標已亮':ready(z)?'關主在等你':'關主還沒出現'):'起點，補提示']}),c=await choose('<h2>小監視器：選一格停</h2><p>前面 6 格是這些。</p>',L.map(x=>['',`${x[0]} 步`,x[1]]).concat([['','先不用','繼續擲骰子']]));if(c>5)return;if(!H.spend(1)){say(NOD);return}useB();await walk(c+1);await land(0)},
  async go(){if(!H.spend(1)){say(NOD);return}hud();const n=1+Math.floor(Math.random()*6);await dice(n);await walk(n);await land(0)},
  redo(){Object.keys(I().st).forEach(i=>hut(+i));shade()}};
 const ready=z=>lit(z)>=2&&!lm(z);
@@ -190,15 +192,15 @@ async function walk(n){for(let k=0;k<n;k++){const a=I().pos,b=(a+1)%N;await hop(
 async function build(i,lv,msg){I().st[i]={lv,d:S.day};save();const g=hut(i);shade();pop3(g);hud();say(msg);await zz(900)}
 async function land(dep){const i=I().pos,z=zone(i),k=kind(i),t=ZN[z][0],s=I().st[i];
  if(k==='q'){if(dep>1){say('這格下次再來');return}
-  if(s&&S.buddy===5&&soon(s)&&!await choose(`<h2>這座站再 ${24-S.day+s.d} 天就會暗</h2><p>燈號三兄弟提醒你，現在複習就不會暗掉。</p>`,[[TL[s.lv],'先複習','答對重新算 24 天'],['','之後再說','繼續這一格']])){if(await ask(pickQ(t,TL[s.lv]),'提早複習'))await build(i,s.lv,'重新算 24 天');else say('沒關係，燈還亮著');return}
+  if(s&&S.buddy===5&&soon(s)&&!await choose(`<h2>這一站再 ${24-S.day+s.d} 天就會暗</h2><p>燈號三兄弟提醒你，現在複習就不會暗掉。</p>`,[[TL[s.lv],'先複習','答對重新算 24 天'],['','之後再說','繼續這一格']])){if(await ask(pickQ(t,TL[s.lv]),'提早複習'))await build(i,s.lv,'重新算 24 天');else say('沒關係，燈還亮著');return}
   if(s&&dim(s)){if(await ask(pickQ(t,TL[s.lv]),'複習：答對就把燈點亮'))await build(i,s.lv,'燈亮回來了');else say('燈還暗著，下次再來');return}
-  if(s&&s.lv===3){S.xp+=10;hud();await card(`<h2>你的醫療站</h2><p>補給完成，經驗 +10。</p>`,['繼續']);return}
-  const from=s?s.lv+1:1,L=['e','b','h'].slice(from-1),c=await choose(`<h2>${ZN[z][1]}・${TOPIC[t]}</h2><p>${s?`這裡已經有${HUT[s.lv]}，要升級嗎？`:'選一個難度。越難蓋越大，也走越遠。'}</p>`,L.map(l=>[l,TIER[l][0],`${s?'升級成':'蓋'}${HUT[LV[l]]}<br>前進 ${LV[l]} 步<br>經驗 ${TIER[l][1]}`]).concat(s?[['','路過','休息一下，經驗 +5']]:[]));
-  if(!L[c]){S.xp+=5;hud();return}const l=L[c];if(await ask(pickQ(t,l),ZN[z][1],{mv:1})){const go=LV[l]+(ask.plus||0);await build(i,LV[l],`${s?'升級成':'蓋好'}${HUT[LV[l]]}，前進 ${go} 步`);if(lit(z)===2&&!lm(z))say(`${ZN[z][1]}的關主出現了`);await walk(go);await land(dep+1)}else say('沒關係，留在原地，下次再來');return}
+  if(s&&s.lv===3){S.xp+=10;hud();await card(`<h2>這一站已經最亮</h2><p>路過休息，經驗 +10。</p>`,['繼續']);return}
+  const from=s?s.lv+1:1,L=['e','b','h'].slice(from-1),c=await choose(`<h2>${ZN[z][1]}・${TOPIC[t]}</h2><p>${s?`這一站亮 ${s.lv} 格，要調更亮嗎？`:'選一個難度。越難燈越亮，也走越遠。'}</p>`,L.map(l=>[l,TIER[l][0],`${s?'調到':'點亮'} ${LV[l]} 格<br>前進 ${LV[l]} 步<br>經驗 ${TIER[l][1]}`]).concat(s?[['','路過','休息一下，經驗 +5']]:[]));
+  if(!L[c]){S.xp+=5;hud();return}const l=L[c];if(await ask(pickQ(t,l),ZN[z][1],{mv:1})){const go=LV[l]+(ask.plus||0);await build(i,LV[l],`${s?'調到':'點亮'} ${LV[l]} 格，前進 ${go} 步`);if(lit(z)===2&&!lm(z))say(`${ZN[z][1]}的關主出現了`);await walk(go);await land(dep+1)}else say('沒關係，留在原地，下次再來');return}
  if(k==='chest'){const r=Math.random();if(r<.4){S.hint=Math.min(5,S.hint+1);save();hud();await card('<h2>打開寶箱</h2><p>提示 +1。答題時可以刪掉一個錯的選項。</p>',['收下'])}else{const x=r<.9?15:45;S.xp+=x;save();hud();await card(`<h2>${x>15?'大獎寶箱':'打開寶箱'}</h2><p>經驗 +${x}。</p>`,['收下'])}return}
  if(k==='event')return event();
  if(k==='boss'){if(lm(z)){S.xp+=15;hud();await card(`<h2>${TOPIC[t]}地標亮著</h2><p>路過領補給，經驗 +15。</p>`,['繼續']);return}
-  if(!ready(z)){await card(`<h2>關主還沒出現</h2><p>${ZN[z][1]}要有 2 座亮著的急救站，現在有 ${lit(z)} 座。</p>`,['知道了']);return}
+  if(!ready(z)){await card(`<h2>關主還沒出現</h2><p>${ZN[z][1]}要亮 2 站，現在亮 ${lit(z)} 站。</p>`,['知道了']);return}
   const h=HELL.find(x=>x.t.includes(t))||HELL[z%HELL.length];if(await card(`<h2>${ZN[z][1]}的關主：${h.n}</h2><p>病況會一路變化的連續案例，共 ${h.st.length} 步。</p>`,['挑戰','下次再來']))return;
   const hp=await boss(h);if(hp>=60){for(const x of [z]){I().boss[x]=Math.max(hp,I().boss[x]||0);pop3(mark(x))}save();shade();hud();say('地標亮了');await zz(1200);if([0,1,2,3,4].every(lm))await card('<h2>全島亮燈</h2><p>五座地標都點亮了。下一張地圖準備中。</p>',['太好了'])}}}
 async function event(){const miss=COMP.map((_,i)=>i).filter(i=>!S.comp.includes(i)),r=Math.random();
