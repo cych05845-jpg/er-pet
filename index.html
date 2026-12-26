@@ -16,7 +16,7 @@ a{color:var(--brand)}
 .topr{display:flex;align-items:center;gap:10px}.who{display:grid;justify-items:end;gap:2px}.who b{font-size:14px}
 .xpm{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}.xpm .bar{width:90px;height:7px;margin:0;background:rgba(255,255,255,.3)}.xpm .bar i{background:#FFD45C}
 .tteam{font-size:13px;font-weight:800;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;white-space:nowrap}
-@media (max-width:520px){.brand small,.tteam{display:none}}
+@media (max-width:520px){.brand small,.tteam{display:none}.brand b{font-size:15px}.brand{gap:7px}.xpm .bar{width:42px}}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 .tabs a{display:grid;justify-items:center;gap:0;text-decoration:none;color:var(--ink-2);font-size:12px;font-weight:700;padding:6px 2px;border-radius:12px}.tabs a i{font-style:normal;font-size:22px}.tabs a.on{color:var(--brand);background:var(--surface-2)}
 .tabs[hidden]{display:none}
@@ -185,6 +185,8 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 96px}
 
 .mx-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
 .mx-dice b{font-size:22px;display:block}.mx-dice small{color:#7a6a5a}
+.wd{margin:-16px -16px -96px}.wd iframe{display:block;width:100%;border:0;background:#a9ddf2}
+@media (min-width:1000px){.wd{margin:-2px 0 -20px}.wd iframe{border-radius:18px}}
 .mx-stage{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(#8FD8FF,#5CC4F2);min-height:300px;touch-action:none;box-shadow:0 6px 18px rgba(60,40,20,.12)}
 .mx-stage canvas{display:block;width:100%}.mx-load{padding:60px 20px;text-align:center;color:#466}
 .mx-die{position:absolute;left:50%;top:40%;transform-origin:center;margin:-60px 0 0 -50px;width:100px;text-align:center;font-size:96px;line-height:1;color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .06s;pointer-events:none}
@@ -347,7 +349,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.11.30-g";
+const PET_VER = "2026.12.26-a";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -892,9 +894,34 @@ const MAPX = (() => {
     const fit = () => { const w = stage.clientWidth || 360, h = Math.round(Math.min(innerHeight * .62, Math.max(300, w * .7))); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     new ResizeObserver(fit).observe(stage); fit(); raf = requestAnimationFrame(frame);
   }
-  return { mount, SEC, COMP, N };
+  return { mount, SEC, COMP, N, MP, TD, diceHave };
 })();
-function map(S){ MAPX.mount(S); }
+
+/* ================= 新地圖（world.html）：急診島新版、夜班醫院 =================
+   world.html 只負責畫面和玩法；寵物、骰子、經驗、進度都存在這裡（P.world），跟著員編走。 */
+window.WORLD = {
+  st(){ const P = G.data.pet; if (P.world && P.world.v) return P.world;
+    const ids = (P.map && P.map.comp) || [], comp = ids.map(id => MAPX.COMP.findIndex(c => c.id === id)).filter(i => i >= 0); if (!comp.includes(3)) comp.push(3);   // 舊島認識的小夥伴一起帶過來
+    return P.world = { v: 1, comp, buddy: 3, used: 0, hint: 1, seen: {}, isle: { pos: 0, lap: 0, st: {}, boss: {} }, best: 0, nf: 0, nr: null, intro: {} }; },
+  xp: () => G.data.pet.xp || 0,
+  gain(n){ if (!n) return; const P = G.data.pet, m = MAPX.MP(P), t = MAPX.TD(m); P.xp = (P.xp || 0) + n; t.xp += n; m.tot.xp += n; topr(st()); },
+  day: () => Math.floor((Date.now() + 8 * 36e5) / 864e5),
+  dice: () => MAPX.diceHave(st()),
+  spend(n){ if (MAPX.diceHave(st()) < n) return false; MAPX.MP(G.data.pet).used += n; save(true); return true; },
+  addDice(n){ MAPX.MP(G.data.pet).bonus += n; },
+  save: () => save(),
+  pet(){ const h = petNow(st()), im = h.match(/<img[^>]+src="([^"]+)"/), sv = h.match(/<svg[\s\S]*<\/svg>/); return im ? { img: im[1] } : { svg: sv ? sv[0] : "" }; },
+  old(){ G.oldMap = true; paint(); }
+};
+function worldFit(){ const f = $("wdf"); if (!f) return; const t = $("tabs"), mob = innerWidth < 1000; f.style.height = Math.max(420, innerHeight - document.querySelector(".top").offsetHeight - (mob ? t.offsetHeight : 40)) + "px"; }
+addEventListener("resize", worldFit);
+function map(S){
+  const m = MAPX.MP(S.P), today = dayKey(); if (m.day !== today) { m.day = today; m.bonus++; save(); setTimeout(() => toast("🎲 今日報到：骰子 +1"), 400); }
+  if (G.oldMap) { MAPX.mount(S); const b = document.createElement("button"); b.className = "btn ghost"; b.style.marginBottom = "12px"; b.textContent = "‹ 回新地圖"; b.onclick = e => { e.stopPropagation(); G.oldMap = false; paint(); }; $("main").prepend(b); return; }
+  const key = [S.P.sp, S.stage, S.P.skin || ""].join("|"), f = $("wdf");
+  if (f && f.dataset.k === key) { try { f.contentWindow.WREF && f.contentWindow.WREF(); } catch (e) {} return; }
+  const M0 = $("main"); M0.onclick = null; M0.innerHTML = `<section class="wd"><iframe id="wdf" data-k="${esc(key)}" src="world.html?v=${PET_VER}" title="急診地圖"></iframe></section>`; worldFit();
+}
 
 /* ---------- 啟動 ---------- */
 let LOADED_AT = 0;
