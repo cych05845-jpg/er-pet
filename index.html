@@ -349,7 +349,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.12.27-m";
+const PET_VER = "2026.12.27-n";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -918,8 +918,19 @@ window.WORLD = {
   addDice(n){ MAPX.MP(G.data.pet).bonus += n; },
   save: () => save(), lazy: () => lazySave(), spn: () => PET_SP[G.data.pet.sp].n,
   pet(){ const h = petNow(st()), im = h.match(/<img[^>]+src="([^"]+)"/), sv = h.match(/<svg[\s\S]*<\/svg>/); return im ? { img: im[1] } : { svg: sv ? sv[0] : "" }; },
-  old(){ G.oldMap = true; paint(); }
+  old(){ G.oldMap = true; paint(); },
+  /* 今天有沒有在學習站過關（重複闖也算） */
+  passed: () => (((G.data.daily || {})[dayKey()] || {}).pass || 0) >= DAY_GOAL,
+  async recheck(){ localQuest(); if (this.passed()) return true; const r = await api("petMe", {});
+    if (r && r.ok && r.data) { Object.keys(r.data).forEach(k => { if (/^quest-|^daily$|^__/.test(k)) G.data[k] = r.data[k]; }); if (r.sims) G.sims = r.sims; localQuest(); } return this.passed(); },
+  hub(){ flushLazy(); location.href = HUB; }
 };
+/* 同一支手機剛過的關先讀進來，不用等雲端同步。只認同一個員編，只看不寫回 */
+function localQuest(){ try { const u = ME(), me = u ? String(u.empId || u.emp || "") : ""; if (!me || localStorage.getItem("ed-hub-owner") !== me) return;
+  const J = k => JSON.parse(localStorage.getItem("ed-hub:" + k) || "null");
+  ZORDER.forEach(z => { const a = J("quest-" + z); if (!a) return; const c = G.data["quest-" + z] = Object.assign({}, G.data["quest-" + z]); Object.keys(a).forEach(i => { if ((a[i] || 0) > (c[i] || 0)) c[i] = a[i]; }); });
+  const D = J("daily"); if (D) { const c = G.data.daily = Object.assign({}, G.data.daily); Object.keys(D).forEach(k => { if (!c[k] || ((D[k] || {}).pass || 0) > (c[k].pass || 0)) c[k] = D[k]; }); }
+} catch (e) {} }
 function worldFit(){ const f = $("wdf"); if (!f) return; const t = $("tabs"), mob = innerWidth < 1000; f.style.height = Math.max(420, innerHeight - document.querySelector(".top").offsetHeight - (mob ? t.offsetHeight : 40)) + "px"; }
 addEventListener("resize", worldFit);
 function map(S){
@@ -939,7 +950,7 @@ async function load(){
   const r = await api("petMe", {});
   if (!r || !r.ok) { $("main").innerHTML = `<section class="card"><b>${esc((r && r.error) || "讀取失敗")}</b>${r && r.login ? `<button class="btn" id="lg">用員編登入</button>` : `<button class="btn" id="re">再試一次</button>`}</section>`;
     $("main").onclick = e => { if (e.target.closest("#lg")) ACC && ACC.goLogin && ACC.goLogin(); if (e.target.closest("#re")) load(); }; return; }
-  G.data = r.data || {}; G.sims = r.sims || 0; G.stars = r.stars || 0; G.team = r.team; G.simList = r.simList || []; G.me = r.me;
+  G.data = r.data || {}; G.sims = r.sims || 0; G.stars = r.stars || 0; G.team = r.team; G.simList = r.simList || []; G.me = r.me; localQuest();
   paint();
 }
 function route(){ flushLazy(); const h = (location.hash || "#home").slice(1); G.tab = TABS.some(t => t[0] === h) ? h : "home"; scrollTo(0, 0); paint(); }
