@@ -350,7 +350,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.12.27-q";
+const PET_VER = "2026.12.28-a";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -916,7 +916,7 @@ const MAPX = (() => {
 /* ================= 新地圖（world.html）：急診島新版、夜班醫院 =================
    world.html 只負責畫面和玩法；寵物、骰子、經驗、進度都存在這裡（P.world），跟著員編走。 */
 window.WORLD = {
-  st(){ const P = G.data.pet; if (P.world && P.world.v) return P.world;
+  st(){ const P = G.data.pet; if (P.world && P.world.v) { const w = P.world; if (!w.snd) w.snd = { m: 'off', v: 45, npc: 0 }; if (!w.pc) w.pc = {}; if (w.comp.length < 2) w.comp.push(w.comp.includes(0) ? 3 : 0); return w; }
     const ids = (P.map && P.map.comp) || [], comp = ids.map(id => MAPX.COMP.findIndex(c => c.id === id)).filter(i => i >= 0); if (!comp.includes(3)) comp.push(3);   // 舊島認識的小夥伴一起帶過來
     return P.world = { v: 1, comp, buddy: 3, used: 0, hint: 1, seen: {}, isle: { pos: 0, lap: 0, st: {}, boss: {} }, best: 0, nf: 0, nr: null, intro: {} }; },
   xp: () => G.data.pet.xp || 0,
@@ -925,7 +925,7 @@ window.WORLD = {
   dice: () => MAPX.diceHave(st()),
   spend(n){ if (MAPX.diceHave(st()) < n) return false; MAPX.MP(G.data.pet).used += n; save(true); return true; },
   addDice(n){ MAPX.MP(G.data.pet).bonus += n; },
-  save: () => save(), lazy: () => lazySave(), spn: () => PET_SP[G.data.pet.sp].n,
+  save: () => save(), now: () => save(true), lazy: () => lazySave(), spn: () => PET_SP[G.data.pet.sp].n,
   pet(){ const h = petNow(st()), im = h.match(/<img[^>]+src="([^"]+)"/), sv = h.match(/<svg[\s\S]*<\/svg>/); return im ? { img: im[1] } : { svg: sv ? sv[0] : "" }; },
   old(){ G.oldMap = true; paint(); },
   /* 今天有沒有在學習站過關（重複闖也算） */
