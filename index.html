@@ -350,7 +350,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.12.29-a";
+const PET_VER = "2026.12.29-c";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -953,6 +953,12 @@ function map(S){
 /* ---------- 啟動 ---------- */
 let LOADED_AT = 0;
 addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && LOADED_AT && Date.now() - LOADED_AT > 60000 && !worldBusy()) load(); });
+let VER_AT = 0, VER_SAID = "";
+async function verCheck(){ if (document.visibilityState !== "visible" || Date.now() - VER_AT < 60000) return; VER_AT = Date.now();
+  try { const v = ((await (await fetch(location.pathname + "?chk=" + Date.now(), { cache: "no-store" })).text()).match(/PET_VER = .([\w.-]+)/) || [])[1]; if (!v || v === PET_VER) return;
+    if (worldBusy()) { if (VER_SAID !== v) { VER_SAID = v; toast("有新版了，這場玩完重新整理就會更新"); } return; }
+    if (sessionStorage.getItem("pet-up") === v) return; sessionStorage.setItem("pet-up", v); save(true); setTimeout(() => location.replace(location.pathname + "?u=" + v + location.hash), 1500); } catch (e) {} }
+addEventListener("visibilitychange", verCheck); setInterval(verCheck, 600000);
 function worldBusy(){ try { const f = $("wdf"); return !!(f && f.contentWindow.WBUSY && f.contentWindow.WBUSY()); } catch (e) { return false; } }
 async function load(){
   LOADED_AT = Date.now();
