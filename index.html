@@ -392,7 +392,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.12.31-e";
+const PET_VER = "2026.12.31-f";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -1071,12 +1071,12 @@ const SKIT = (() => {
     ["all", "（一起看向花貓）", "stare"],
     ["calico", "……我去把鳳梨丟掉。", "sweat"],
     ["bear", "好，各就各位！", "run"],
-    ["pangolin", "床好了！", "bed"],
+    ["pangolin", "病床準備好了！", "bed"],
     ["cat", "心電圖機推來了，到院十分鐘內要做完！", "ecg"],
     ["dragon", "監視器準備好了！", "hop"],
     ["cut", "第二幕|忙了好一陣子", "skip:00:23"],
     ["cat", "病人穩定，送去心導管室了。", "", "warm"],
-    ["fox", "呼……等一下，現在幾點？"],
+    ["fox", "等一下，現在幾點？"],
     ["dragon", "零點二十三分。", "tick"],
     ["all", "…………", "stare", "stop"],
     ["pangolin", "所以我們……錯過倒數了？", "sweat"],
@@ -1162,7 +1162,7 @@ addEventListener("visibilitychange", () => { if (document.visibilityState === "v
 let VER_AT = 0, VER_SAID = "";
 async function verCheck(){ if (document.visibilityState !== "visible" || Date.now() - VER_AT < 60000) return; VER_AT = Date.now();
   try { const v = ((await (await fetch(location.pathname + "?chk=" + Date.now(), { cache: "no-store" })).text()).match(/PET_VER = .([\w.-]+)/) || [])[1]; if (!v || v === PET_VER) return;
-    if (worldBusy()) { if (VER_SAID !== v) { VER_SAID = v; toast("有新版了，這場玩完重新整理就會更新"); } return; }
+    if (worldBusy() || $("sk") || $("nyR")) { if (VER_SAID !== v) { VER_SAID = v; toast("有新版了，這場玩完重新整理就會更新"); } return; }
     if (sessionStorage.getItem("pet-up") === v) return; sessionStorage.setItem("pet-up", v); save(true); setTimeout(() => location.replace(location.pathname + "?u=" + v + location.hash), 1500); } catch (e) {} }
 addEventListener("visibilitychange", verCheck); setInterval(verCheck, 600000);
 function worldBusy(){ try { const f = $("wdf"); return !!(f && f.contentWindow.WBUSY && f.contentWindow.WBUSY()); } catch (e) { return false; } }
