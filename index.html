@@ -237,7 +237,19 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 96px}
 .nyp{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:18px;color:#FFE9B0;pointer-events:none;white-space:nowrap;animation:nyup .75s ease-out forwards;text-shadow:0 2px 4px rgba(0,0,0,.6)}.nyp.g{font-size:27px;color:#FFE68A}@keyframes nyup{to{transform:translate(-50%,-190%);opacity:0}}
 @media (max-width:380px){#nyBar{font-size:13.5px;padding-left:10px}#nyG.go{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.nyl,.nyb,#nyG.go{animation:none}}
-@media (min-width:1000px){#nyBar{margin-left:184px}}
+@media (min-width:1000px){#nyBar{margin-left:184px;flex-basis:calc(100% - 184px)}}
+#nySk{font:inherit;font-size:16px;font-weight:900;min-height:36px;padding:4px 12px;border:1.5px solid #FFD35A;border-radius:99px;background:rgba(0,0,0,.2);color:#FFE9B0;cursor:pointer;white-space:nowrap}#nyBar>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#sk{position:fixed;inset:0;z-index:96;background:rgba(12,10,40,.94);display:grid;place-items:center;padding:10px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.skw{width:min(720px,100%);display:grid;gap:10px}
+.skt{display:flex;align-items:center;gap:10px;color:#FFE9B0;font-size:18px}.skt>span{flex:1;text-align:right;font-variant-numeric:tabular-nums;font-weight:800}.skt button{font:inherit;font-size:15px;font-weight:800;min-height:40px;padding:4px 16px;border-radius:99px;border:1.5px solid #8C86C9;background:none;color:#fff;cursor:pointer}
+.sks{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;border:3px solid #E2A21B;background:#CFE0EC}.skb{position:absolute;inset:0;width:100%;height:100%}.sks::after{content:"";position:absolute;inset:0;background:rgba(220,30,20,0);pointer-events:none}.sks.red::after{animation:skr .7s steps(2) 5}@keyframes skr{50%{background:rgba(220,30,20,.25)}}.sks.shake{animation:sks .09s linear 7 alternate}@keyframes sks{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+.skp{position:absolute;left:7%;right:6%;bottom:2%;display:grid;grid-template-columns:repeat(6,1fr);align-items:end}.ska{position:relative;margin:0 -44%;transition:transform .25s,filter .25s;filter:brightness(.72)}.ska.on{filter:none;transform:scale(1.16);z-index:2;transform-origin:50% 100%}.ska>svg,.ska>img{display:block;width:100%;height:auto}.ska:nth-child(even){margin-bottom:52%}.ska:nth-child(odd){z-index:1}.ska[data-p=calico]{margin-bottom:0;z-index:2}.ska[data-p=calico]{margin-inline:-18%}.ska[data-p=calico] .skf{left:-8%}
+.ska.talk>svg,.ska.talk>img{animation:skt .28s ease-in-out 5 alternate}@keyframes skt{to{transform:translateY(-3%) rotate(1.5deg)}}.ska.hop>svg,.ska.hop>img{animation:skh .34s ease-out 4 alternate}@keyframes skh{to{transform:translateY(-15%)}}.ska.run{animation:skrun .42s ease-in-out 5 alternate;filter:none}.ska.run:nth-child(even){animation-direction:alternate-reverse}@keyframes skrun{from{transform:translateX(-45%)}to{transform:translateX(45%)}}.ska.stare>svg,.ska.stare>img{animation:none;transform:rotate(6deg)}
+.skf{position:absolute;left:62%;top:-8%;font-style:normal;font-size:clamp(20px,6vw,34px);z-index:3;font-weight:900;color:#fff;text-shadow:0 2px 5px #000}
+.skn{position:absolute;inset:0;z-index:4;display:none;place-items:center;text-align:center;background:rgba(10,10,35,.82);color:#FFE68A;font-size:clamp(24px,7vw,40px);font-weight:900;line-height:1.6}.skn.show{display:grid}.skn.end{font-size:clamp(21px,5.6vw,34px);background:rgba(10,10,35,.62)}
+.skg{position:absolute;inset:0;z-index:5;display:grid;place-items:start center;pointer-events:none}.skg b{font-size:min(38vw,230px);line-height:1;font-weight:900;color:#FFE68A;-webkit-text-stroke:3px #8A1110;text-shadow:0 6px 0 #B81D1A;animation:nyn .9s ease-out}.skg b.y{font-size:min(24vw,170px);margin-top:3%}
+.skl{min-height:112px;background:#FFF9EC;border-radius:18px;padding:12px 16px;color:#33201A}.skl b{display:inline-block;font-size:15px;color:#fff;background:var(--c,#A5160F);border-radius:99px;padding:3px 13px}.skl p{margin:7px 0 0;font-size:21px;line-height:1.5;font-weight:800}.skl:empty{background:none}.ske{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ske .big{grid-column:1/-1}.skh{text-align:center;color:#A9A4DC;font-size:14px}
+@media (prefers-reduced-motion:reduce){.ska *,.ska,.sks{animation:none!important}}
+@media (max-height:560px){.sks{aspect-ratio:auto;height:52vh}.skl{min-height:84px}}
 </style></head><body><div id="app"></div>
 <script src="https://cych05845-jpg.github.io/ed-account/account-sdk.js"></script>
 <script src="config.js"></script>
@@ -364,7 +376,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.12.31-a";
+const PET_VER = "2026.12.31-b";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -982,9 +994,9 @@ const NY = (() => {
   /* 上方那一條 */
   function bar(){
     const t = document.querySelector(".top"); if (!t) return; let b = $("nyBar"); if (!on()) { if (b) { b.remove(); worldFit(); } return; }
-    if (!b) { b = document.createElement("div"); b.id = "nyBar"; b.innerHTML = `<span id="nyT" role="timer"></span><button id="nyG" hidden></button>`; t.classList.add("nyt"); t.appendChild(b); $("nyG").onclick = open; worldFit(); }
-    const left = T0 - Date.now(), p = x => String(x).padStart(2, "0"), s = Math.max(0, Math.ceil(left / 1000)), x = left > 0 ? `🎆 跨年倒數 ${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` : "🎉 2027 新年快樂"; if ($("nyT").textContent !== x) $("nyT").textContent = x;
-    const R = rec(), g = $("nyG"); g.hidden = !R; if (!R) return; const n = R[day()], y = n ? (left > 0 ? `今天搶到 ${n} 顆，零點再搶` : day() < "2027-01-03" ? `今天搶到 ${n} 顆，明天再來` : `今天搶到 ${n} 顆`) : "🧧 搶紅包"; if (g.textContent !== y) g.textContent = y; g.disabled = !!n; g.classList.toggle("go", !n);
+    if (!b) { b = document.createElement("div"); b.id = "nyBar"; b.innerHTML = `<span id="nyT" role="timer"></span><button id="nySk" aria-label="看跨年短劇">🎬 短劇</button><button id="nyG" hidden></button>`; t.classList.add("nyt"); t.appendChild(b); $("nyG").onclick = open; $("nySk").onclick = () => SKIT.open(); worldFit(); }
+    const left = T0 - Date.now(), p = x => String(x).padStart(2, "0"), s = Math.max(0, Math.ceil(left / 1000)), x = left > 0 ? `🎆 ${innerWidth < 1000 ? "" : "跨年倒數 "}${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` : innerWidth < 420 ? "🎉 新年快樂" : "🎉 2027 新年快樂"; if ($("nyT").textContent !== x) $("nyT").textContent = x;
+    const R = rec(), g = $("nyG"); g.hidden = !R; if (!R) return; const n = R[day()], y = n ? (left > 0 ? `搶到 ${n} 顆，零點再搶` : day() < "2027-01-03" ? `搶到 ${n} 顆，明天再來` : `今天搶到 ${n} 顆`) : "🧧 搶紅包"; if (g.textContent !== y) g.textContent = y; g.disabled = !!n; g.classList.toggle("go", !n);
   }
   /* 煙火 */
   let FW = null;
@@ -1023,6 +1035,61 @@ const NY = (() => {
   /* 零點以後第一次打開：放一小段煙火，每天一次 */
   setTimeout(() => { try { if (on() && Date.now() > T0 + 20000 && G.data && localStorage.getItem("ny-fw") !== day()) { localStorage.setItem("ny-fw", day()); fire(4500, 9); } } catch (e) {} }, 3500);
   return { on, open, fire, bar };
+})();
+/* ================= 跨年短劇《急診跨年夜》：六隻夥伴演，點一下換下一句，可以跳過 ================= */
+const SKIT = (() => {
+  const C = { bear: [0, "黑熊・Leader"], cat: [1, "石虎・急救"], fox: [2, "小狐・檢傷"], dragon: [3, "小龍・監視器"], pangolin: [4, "山甲・推床"], calico: [5, "花貓・新人"] };
+  /* [誰, 台詞, 特效]；all＝大家一起；cut＝字幕 */
+  const S = [
+    ["cut", "23 : 58　急診護理站", "clock:23:58"],
+    ["bear", "再兩分鐘就跨年了。今晚好像還滿……"],
+    ["all", "不要講出來！！！", "shake"],
+    ["bear", "我是要說，還滿冷的。", "sweat"],
+    ["calico", "學長姐～我帶了點心來慶祝！", "hop"],
+    ["cat", "這麼貼心，帶什麼？"],
+    ["calico", "🍍 鳳梨！很甜喔！", "pine"],
+    ["all", "快、拿、走！！！", "shake"],
+    ["cut", "☎　鈴——鈴——", "ring"],
+    ["fox", "救護車三分鐘後到，胸痛、冒冷汗！", "red"],
+    ["all", "（一起看向花貓）", "stare"],
+    ["calico", "……我去把鳳梨丟掉。", "sweat"],
+    ["bear", "好，各就各位！", "run"],
+    ["pangolin", "床好了！", "hop"],
+    ["cat", "心電圖機推來了，到院十分鐘內要做完！", "hop"],
+    ["dragon", "監視器準備好了！", "hop"],
+    ["cut", "忙　了　一　陣　子", "clock:00:23"],
+    ["cat", "病人穩定，送去心導管室了。"],
+    ["fox", "呼……等一下，現在幾點？"],
+    ["dragon", "零點二十三分。"],
+    ["all", "…………", "stare"],
+    ["pangolin", "所以我們……錯過倒數了？", "sweat"],
+    ["bear", "誰說的，急診的零點，是大家都有空的那一刻。"],
+    ["bear", "來，我們自己倒數！", "hop"],
+    ["all", "3！", "big:3"], ["all", "2！", "big:2"], ["all", "1！", "big:1"],
+    ["all", "2027 新年快樂！！", "fire"],
+    ["calico", "那……鳳梨可以吃了嗎？", "pine"],
+    ["all", "不行！！！", "shake"]
+  ];
+  let i = -1, T = 0, o = null, auto = true;
+  const clk = t => `<span class="skc">🕛 ${t}</span>`;
+  function open(){
+    if (o) return; if (worldBusy()) { toast("這場玩完再來看"); return; } o = document.createElement("div"); o.id = "sk"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "跨年短劇"); const ed = ROOMS.find(r => r.id === "ed");
+    o.innerHTML = `<div class="skw"><div class="skt"><b>🎬 急診跨年夜</b><span id="skK">${clk("23:58")}</span><button data-k="x">跳過</button></div><div class="sks" id="skS"><svg class="skb" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">${ed ? ed.svg(st() || { P: {} }) : ""}</svg><div class="skn" id="skN"></div><div class="skp">${Object.keys(C).map(k => `<div class="ska" data-p="${k}"><div class="skq"></div><i class="skf"></i>${petArt(k, k === "calico" ? 1 : 3)}</div>`).join("")}</div><div class="skg" id="skG"></div></div><div class="skl" id="skL" aria-live="polite"></div><div class="skh">點一下，看下一句</div></div>`;
+    document.body.appendChild(o); i = -1; o.onclick = e => { if (e.target.closest("[data-k=x]")) return shut(); if (e.target.closest("[data-k=red]")) { shut(); return NY.open(); } if (e.target.closest("[data-k=re]")) { i = -1; return next(); } next(); }; next(); }
+  function shut(){ clearTimeout(T); if (o) o.remove(); o = null; }
+  function next(){
+    clearTimeout(T); if (!o) return; i++; const L = $("skL"), G0 = $("skG"), N = $("skN"); if (i >= S.length) return fin(); const [w, t, fx = ""] = S[i], st0 = $("skS"); G0.textContent = ""; N.className = "skn"; N.textContent = "";
+    o.querySelectorAll(".ska").forEach(a => { a.classList.remove("on", "hop", "run", "stare", "talk"); a.querySelector(".skf").textContent = ""; }); st0.classList.remove("shake", "red"); void st0.offsetWidth;
+    const A = w === "all" ? [...o.querySelectorAll(".ska")] : [...o.querySelectorAll(`[data-p="${w}"]`)]; A.forEach(a => a.classList.add("on", "talk"));
+    if (w === "cut") { N.className = "skn show"; N.textContent = t; L.innerHTML = ""; } else L.innerHTML = `<b style="--c:${w === "all" ? "#A5160F" : PET_SP[w].c}">${w === "all" ? "大家" : C[w][1]}</b><p>${esc(t)}</p>`;
+    const [f, v] = [fx.split(":")[0], fx.slice(fx.indexOf(":") + 1)];
+    if (f === "clock") $("skK").innerHTML = clk(v); if (f === "shake") { st0.classList.add("shake"); A.forEach(a => a.querySelector(".skf").textContent = "❗"); } if (f === "hop") A.forEach(a => a.classList.add("hop")); if (f === "sweat") A.forEach(a => a.querySelector(".skf").textContent = "💧"); if (f === "pine") A.forEach(a => { a.querySelector(".skf").textContent = "🍍"; a.classList.add("hop"); });
+    if (f === "ring" || f === "red") st0.classList.add(f === "red" ? "red" : "shake"); if (f === "stare") o.querySelectorAll(".ska").forEach(a => { if (a.dataset.p !== "calico") a.classList.add("stare"); a.querySelector(".skf").textContent = "…"; }); if (f === "run") { st0.classList.add("red"); o.querySelectorAll(".ska").forEach(a => a.classList.add("run")); }
+    if (f === "big") G0.innerHTML = `<b>${v}</b>`; if (f === "fire") { G0.innerHTML = `<b class="y">2027</b>`; $("skK").innerHTML = clk("新年快樂"); NY.fire(6000, 14); confetti(); o.querySelectorAll(".ska").forEach(a => a.classList.add("hop")); }
+    T = setTimeout(next, f === "big" ? 1000 : f === "fire" ? 4200 : w === "cut" ? 2300 : 1700 + t.length * 95); }
+  function fin(){ const R = G.data && G.data.pet && G.data.pet.ny, d = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10), can = G.data && G.data.pet && !(R && R[d]);
+    $("skG").textContent = ""; $("skN").className = "skn show end"; $("skN").innerHTML = "今晚有上班的，辛苦了。<br>沒上班的，也新年快樂！"; $("skL").innerHTML = `<div class="ske">${can ? `<button class="btn big" data-k="red">🧧 去搶紅包</button>` : ""}<button class="btn ghost" data-k="re">再看一次</button><button class="btn ghost" data-k="x">關閉</button></div>`; o.querySelector(".skh").textContent = "本故事純屬虛構，鳳梨很無辜"; o.onclick = e => { const k = (e.target.closest("[data-k]") || { dataset: {} }).dataset.k; if (k === "x") shut(); if (k === "red") { shut(); NY.open(); } if (k === "re") { shut(); open(); } }; }
+  return { open };
 })();
 /* ---------- 啟動 ---------- */
 let LOADED_AT = 0;
