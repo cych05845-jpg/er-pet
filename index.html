@@ -376,7 +376,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.12.31-b";
+const PET_VER = "2026.12.31-c";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -979,7 +979,8 @@ function map(S){
 /* ================= 跨年／元旦（2026-12-31 18:00 ～ 2027-01-03）過了時間自動消失 =================
    上方：倒數＋搶紅包；小屋：燈籠布置；零點：倒數十秒、放煙火；紅包雨：每人每天一次，金色紅包是骰子 */
 const NY = (() => {
-  const T0 = Date.UTC(2026, 11, 31, 16), START = T0 - 6 * 36e5, END = T0 + 3 * 864e5, on = () => { const n = Date.now(); return n >= START && n < END; };
+  const REAL = Date.UTC(2026, 11, 31, 16), T0 = /[?&]ny=demo/.test(location.search) && Date.now() < REAL + 3 * 864e5 ? Date.now() + 16000 : REAL,   // ?ny=demo：預覽零點的樣子
+    START = T0 - 6 * 36e5, END = T0 + 3 * 864e5, on = () => { const n = Date.now(); return n >= START && n < END; };
   const day = () => new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10), CALM = matchMedia("(prefers-reduced-motion: reduce)").matches, MAXD = 6, MIND = 2, SEC = 12;
   const rec = () => { const P = G.data && G.data.pet; if (!P) return null; return P.ny = P.ny || {}; };
   const env = (gold, s = 64) => `<svg viewBox="0 0 64 84" width="${s}" height="${s * 84 / 64}" aria-hidden="true"><defs><linearGradient id="nye${gold ? 1 : 0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${gold ? "#FFE68A" : "#F0483A"}"/><stop offset="1" stop-color="${gold ? "#E2A21B" : "#B81D1A"}"/></linearGradient></defs><rect x="3" y="3" width="58" height="78" rx="8" fill="url(#nye${gold ? 1 : 0})" stroke="${gold ? "#A86F06" : "#8A1110"}" stroke-width="2.5"/><path d="M4 10 Q32 48 60 10" fill="${gold ? "#F6C445" : "#D42F26"}" stroke="${gold ? "#A86F06" : "#8A1110"}" stroke-width="2"/><circle cx="32" cy="34" r="12" fill="${gold ? "#C4241C" : "#FFD35A"}" stroke="${gold ? "#8A1110" : "#B9820C"}" stroke-width="2"/><text x="32" y="39.5" text-anchor="middle" font-size="15" font-weight="900" fill="${gold ? "#FFE68A" : "#A5160F"}">${gold ? "骰" : "福"}</text><path d="M14 62 h36 M20 69 h24" stroke="${gold ? "#A86F06" : "#FFD35A"}" stroke-width="2.5" stroke-linecap="round" opacity=".75"/></svg>`;
