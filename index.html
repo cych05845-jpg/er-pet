@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <title>急診學習站寵物</title><meta name="theme-color" content="#24407E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐾%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#FFF7EE;--surface:#fff;--surface-2:#FFF1E2;--ink:#2B2118;--ink-2:#7A6A5C;--line:#F0DDC8;--brand:#24407E;--pc:#3B5BA9;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17130F;--surface:#221C16;--surface-2:#2C241C;--ink:#F5EDE4;--ink-2:#BCAE9F;--line:#3D3228;--brand:#8FB0F5;color-scheme:dark}}
@@ -266,6 +267,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 96px}
 @media (max-height:600px){.sks{height:56dvh}.skl{min-height:70px}.skh{display:none}}
 @media (prefers-reduced-motion:reduce){.skal{display:none}.sks.shake .skcam,.skst svg,.ska *,.ska{animation:none!important}}
 @media (min-width:1000px){#nyBar{margin-left:184px;flex-basis:calc(100% - 184px)}}
+.waitc{display:grid;justify-items:center;gap:8px;padding:26px 16px 24px;text-align:center}.waitc .wa{width:170px;height:170px}.waitc .wa>*{width:100%;height:100%}.waitc b{font-size:20px}.waitc small{font-size:14px;opacity:.8}.waitc .wb{width:min(240px,70%);height:8px;border-radius:9px;background:rgba(120,140,160,.25);overflow:hidden}.waitc .wb i{display:block;height:100%;width:100%;border-radius:9px;background:#0F6E70;transform-origin:left;animation:wbar 4s cubic-bezier(.2,.7,.3,1) both}@keyframes wbar{from{transform:scaleX(.05)}to{transform:scaleX(.94)}}@media (prefers-reduced-motion:no-preference){.waitc .wa{animation:whop .7s ease-in-out infinite alternate}@keyframes whop{to{transform:translateY(-9px)}}}
 </style></head><body><div id="app"></div>
 <script src="https://cych05845-jpg.github.io/ed-account/account-sdk.js"></script>
 <script src="config.js"></script>
@@ -392,7 +394,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2027.01.01-a";
+const PET_VER = "2027.01.01-b";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -1166,8 +1168,11 @@ async function verCheck(){ if (document.visibilityState !== "visible" || Date.no
     if (sessionStorage.getItem("pet-up") === v) return; sessionStorage.setItem("pet-up", v); save(true); setTimeout(() => location.replace(location.pathname + "?u=" + v + location.hash), 1500); } catch (e) {} }
 addEventListener("visibilitychange", verCheck); setInterval(verCheck, 600000);
 function worldBusy(){ try { const f = $("wdf"); return !!(f && f.contentWindow.WBUSY && f.contentWindow.WBUSY()); } catch (e) { return false; } }
+function waitCard(){ try { const u = ME(), P = JSON.parse(localStorage.getItem("ed-hub:pet") || "null"), me = u ? String(u.empId || "") : "", mine = me && localStorage.getItem("ed-hub-owner") === me && P && PET_SP[P.sp];
+  $("main").innerHTML = `<section class="card waitc" aria-live="polite"><div class="wa">${petSVG(mine ? P.sp : "bear", mine ? P.stage || 0 : 1)}</div><b>${mine ? esc(P.name || PET_SP[P.sp].n) + " 跑過來了…" : "夥伴跑過來了…"}</b><span class="wb"><i></i></span><small>正在拿雲端上最新的進度，大約 2–4 秒</small></section>`; } catch (e) {} }
 async function load(){
   LOADED_AT = Date.now();
+  if (!G.data || !G.me) waitCard();
   const r = await api("petMe", {});
   if (!r || !r.ok) { $("main").innerHTML = `<section class="card"><b>${esc((r && r.error) || "讀取失敗")}</b>${r && r.login ? `<button class="btn" id="lg">用員編登入</button>` : `<button class="btn" id="re">再試一次</button>`}</section>`;
     $("main").onclick = e => { if (e.target.closest("#lg")) ACC && ACC.goLogin && ACC.goLogin(); if (e.target.closest("#re")) load(); }; return; }
