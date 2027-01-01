@@ -392,7 +392,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2026.12.31-f";
+const PET_VER = "2027.01.01-a";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -603,7 +603,7 @@ function home(S){
 function evolve(){
   const S = st(); if (!S || !S.can) return;
   const P = S.P, from = S.stage, to = from + 1, sp = PET_SP[P.sp];
-  P.stage = to; save(true);
+  P.stage = to; if (to === 7 && !P.ev8) P.ev8 = dayKey(); save(true);   // 最終進化日期，名人堂用
   const ov = document.createElement("div"); ov.className = "evov";
   ov.innerHTML = `<div class="evbox"><div class="evart"><div class="evf">${draw(P.sp, from)}</div><div class="evt">${draw(P.sp, to)}</div></div><h2>✨ ${esc(P.name || sp.n)} 進化了！</h2><b>第 ${to + 1} 階・${to === 7 && sp.last ? sp.last : PET_STAGE[to]}・${esc(sp.st[FORM(to)])}</b><button class="btn big" id="evok">太棒了！</button></div>`;
   document.body.appendChild(ov); confetti(); $("evok").onclick = () => { ov.remove(); paint(); };
