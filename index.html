@@ -394,7 +394,7 @@ function petSVG0(sp, stage, opt = {}){
 const petArt = (sp, stage, opt) => PET_IMG[sp] && PET_IMG[sp][FORM(stage)] ? `<img class="petimg ${TIER(stage) ? "aura" + TIER(stage) : ""}" src="${PET_IMG[sp][FORM(stage)]}" alt="${esc(PET_SP[sp].n)}・${PET_STAGE[stage]}" decoding="async">` : petSVG(sp, stage, opt);
 
 /* ================= 急診學習站寵物（er-pet）：學習站闖關與團隊擬真的成果，養成陪你長大的急診夥伴 ================= */
-const PET_VER = "2027.01.01-b";
+const PET_VER = "2027.01.02-a";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -991,7 +991,7 @@ function map(S){
   if (G.oldMap) { MAPX.mount(S); const b = document.createElement("button"); b.className = "btn ghost"; b.style.marginBottom = "12px"; b.textContent = "‹ 回新地圖"; b.onclick = e => { e.stopPropagation(); G.oldMap = false; paint(); }; $("main").prepend(b); return; }
   const key = [S.P.sp, S.stage, S.P.skin || ""].join("|"), f = $("wdf");
   if (f && f.dataset.k === key) { try { f.contentWindow.WREF && f.contentWindow.WREF(); } catch (e) {} return; }
-  const M0 = $("main"); M0.onclick = null; M0.innerHTML = `<section class="wd"><iframe id="wdf" data-k="${esc(key)}" src="world.html?v=${PET_VER}" title="寵物遊戲室"></iframe></section>`; worldFit();
+  const M0 = $("main"); M0.onclick = null; M0.innerHTML = `<section class="wd"><iframe id="wdf" allow="autoplay; fullscreen; gyroscope; accelerometer; encrypted-media; picture-in-picture" allowfullscreen data-k="${esc(key)}" src="world.html?v=${PET_VER}" title="寵物遊戲室"></iframe></section>`; worldFit();
 }
 
 /* ================= 跨年／元旦（2026-12-31 18:00 ～ 2027-01-03）過了時間自動消失 =================
